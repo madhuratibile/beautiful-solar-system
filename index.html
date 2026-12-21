@@ -1,70 +1,552 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Solar System Explorer</title>
-  <link rel="stylesheet" href="style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Solar System Explorer</title>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #02030d;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+header {
+  text-align: center;
+  padding: 18px;
+  background: #080c20;
+}
+
+header h1 {
+  color: #ffd166;
+  font-size: 26px;
+}
+
+header p {
+  color: #aab5d5;
+  margin-top: 7px;
+}
+
+#scene {
+  width: 100%;
+  height: 75vh;
+  min-height: 430px;
+  display: block;
+  overflow: hidden;
+  touch-action: none;
+}
+
+canvas {
+  display: block;
+}
+
+.panel {
+  text-align: center;
+  padding: 18px;
+  background: #080c20;
+}
+
+.panel h2 {
+  color: #ffd166;
+  margin-bottom: 10px;
+}
+
+.panel p {
+  color: #c5cbe0;
+  line-height: 1.6;
+}
+
+.controls {
+  margin-top: 15px;
+}
+
+button {
+  background: #17264d;
+  border: 1px solid #526ba8;
+  color: white;
+  padding: 11px 17px;
+  border-radius: 9px;
+  margin: 5px;
+  font-size: 14px;
+}
+
+button:active {
+  background: #304b88;
+}
+
+input {
+  width: 180px;
+  accent-color: #ffd166;
+}
+
+.legend {
+  padding: 15px;
+  text-align: center;
+  color: #aab5d5;
+  font-size: 12px;
+}
+
+#loading {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffd166;
+  pointer-events: none;
+}
+
+footer {
+  padding: 15px;
+  text-align: center;
+  color: #8995b8;
+  font-size: 12px;
+}
+</style>
 </head>
+
 <body>
-  <div id="app">
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">INTERACTIVE SPACE MODEL</p>
-        <h1>Solar System Explorer</h1>
-      </div>
-      <div class="live-label"><span></span> 3D SIMULATION</div>
-    </header>
 
-    <main>
-      <section class="stage">
-        <div id="scene" aria-label="Interactive 3D solar system"></div>
-        <div class="hint">Drag to rotate · Pinch or scroll to zoom · Tap a planet for details</div>
-        <div class="loading" id="loading">Loading 3D solar system…</div>
-      </section>
+<header>
+  <h1>🌌 3D Solar System</h1>
+  <p>Explore the Sun, Planets and Earth's Moon</p>
+</header>
 
-      <aside class="panel">
-        <div class="panel-heading">
-          <div>
-            <p class="eyebrow">DISCOVER SPACE</p>
-            <h2 id="object-name">The Sun</h2>
-          </div>
-          <div class="planet-dot" id="planet-dot"></div>
-        </div>
-        <p id="object-description">The star at the centre of our solar system. Its light and heat make life on Earth possible.</p>
-        <div class="facts">
-          <div><span>Type</span><strong id="object-type">Star</strong></div>
-          <div><span>Position</span><strong id="object-position">Centre</strong></div>
-          <div><span>Year length</span><strong id="object-year">—</strong></div>
-        </div>
+<div id="scene">
+  <div id="loading">Loading Solar System...</div>
+</div>
 
-        <div class="divider"></div>
-        <h3>Simulation controls</h3>
-        <div class="controls">
-          <button id="play-btn" class="primary">Ⅱ Pause</button>
-          <button id="reset-btn" class="secondary">↺ Reset view</button>
-        </div>
-        <label class="slider-label" for="speed">Orbit speed <strong id="speed-value">1.0×</strong></label>
-        <input id="speed" type="range" min="0" max="3" value="1" step="0.1" />
-        <div class="legend">
-          <span><i class="sun-key"></i> Sun</span>
-          <span><i class="planet-key"></i> Planets</span>
-          <span><i class="orbit-key"></i> Orbits</span>
-        </div>
-        <p class="note">Educational model: planet sizes and distances are adjusted so that every planet can be seen. Orbital speeds are simplified, not a real-time astronomical clock.</p>
-      </aside>
-    </main>
+<section class="panel">
+  <h2 id="name">The Sun ☀️</h2>
+  <p id="description">
+    The Sun is the star at the centre of our Solar System.
+  </p>
 
-    <footer>Explore the Sun, 8 planets and Earth's Moon · Built with HTML, CSS, JavaScript & Three.js</footer>
+  <div class="controls">
+    <button id="play">Ⅱ Pause</button>
+    <button id="reset">↺ Reset View</button>
   </div>
-  <script type="module" src="script.js"></script>
+
+  <p style="margin-top:12px">
+    Orbit Speed:
+    <input id="speed" type="range" min="0" max="3"
+    value="1" step="0.1">
+    <span id="speedValue">1.0×</span>
+  </p>
+</section>
+
+<div class="legend">
+  ☀️ Sun &nbsp; 🪐 8 Planets &nbsp; 🌙 Moon
+  <br><br>
+  Drag to rotate · Pinch to zoom · Tap planets for information
+</div>
+
+<footer>
+  3D Solar System Explorer | HTML CSS JavaScript & Three.js
+</footer>
+
+<script type="module">
+import * as THREE from "three";
+
+const container = document.getElementById("scene");
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x02030d);
+
+const camera = new THREE.PerspectiveCamera(
+  45,
+  container.clientWidth / container.clientHeight,
+  0.1,
+  2000
+);
+
+camera.position.set(0, 45, 105);
+camera.lookAt(0, 0, 0);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true
+});
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(container.clientWidth, container.clientHeight);
+container.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+
+const sunLight = new THREE.PointLight(0xffffff, 3, 300);
+scene.add(sunLight);
+
+// Background stars
+const starGeometry = new THREE.BufferGeometry();
+const starPositions = [];
+
+for (let i = 0; i < 1800; i++) {
+  starPositions.push(
+    (Math.random() - 0.5) * 600,
+    (Math.random() - 0.5) * 400,
+    (Math.random() - 0.5) * 600
+  );
+}
+
+starGeometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(starPositions, 3)
+);
+
+const stars = new THREE.Points(
+  starGeometry,
+  new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.65
+  })
+);
+
+scene.add(stars);
+
+// Sun
+const sunGeometry = new THREE.SphereGeometry(5, 48, 48);
+
+const sunMaterial = new THREE.MeshBasicMaterial({
+  color: 0xffaa00
+});
+
+const sun = new THREE.Mesh(sunGeometry, sunMaterial);
+scene.add(sun);
+
+// Sun glow
+const glow = new THREE.Mesh(
+  new THREE.SphereGeometry(6.2, 32, 32),
+  new THREE.MeshBasicMaterial({
+    color: 0xff7700,
+    transparent: true,
+    opacity: 0.18
+  })
+);
+
+scene.add(glow);
+
+const planetsData = [
+  {
+    name: "Mercury",
+    color: 0xaaaaaa,
+    size: 0.65,
+    distance: 9,
+    speed: 1.6,
+    description: "Mercury is the smallest planet and closest to the Sun."
+  },
+  {
+    name: "Venus",
+    color: 0xe6b36a,
+    size: 1.05,
+    distance: 14,
+    speed: 1.2,
+    description: "Venus is a very hot planet with a thick atmosphere."
+  },
+  {
+    name: "Earth",
+    color: 0x168bff,
+    size: 1.25,
+    distance: 20,
+    speed: 1,
+    description: "Earth is our home planet. It has liquid water and life."
+  },
+  {
+    name: "Mars",
+    color: 0xd94b35,
+    size: 0.9,
+    distance: 27,
+    speed: 0.8,
+    description: "Mars is known as the Red Planet."
+  },
+  {
+    name: "Jupiter",
+    color: 0xd9a477,
+    size: 3.1,
+    distance: 38,
+    speed: 0.5,
+    description: "Jupiter is the largest planet in our Solar System."
+  },
+  {
+    name: "Saturn",
+    color: 0xe8d39a,
+    size: 2.6,
+    distance: 51,
+    speed: 0.4,
+    description: "Saturn is famous for its beautiful rings."
+  },
+  {
+    name: "Uranus",
+    color: 0x83dce8,
+    size: 1.8,
+    distance: 64,
+    speed: 0.3,
+    description: "Uranus is an ice giant with a blue-green appearance."
+  },
+  {
+    name: "Neptune",
+    color: 0x3159df,
+    size: 1.7,
+    distance: 76,
+    speed: 0.22,
+    description: "Neptune is a distant blue planet."
+  }
+];
+
+const planets = [];
+
+planetsData.forEach((data, index) => {
+
+  const geometry = new THREE.SphereGeometry(
+    data.size, 32, 32
+  );
+
+  const material = new THREE.MeshStandardMaterial({
+    color: data.color,
+    roughness: 0.8
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+
+  scene.add(mesh);
+
+  // Orbit path
+  const orbitGeometry = new THREE.BufferGeometry();
+  const orbitPoints = [];
+
+  for (let i = 0; i <= 180; i++) {
+    const angle = (i / 180) * Math.PI * 2;
+
+    orbitPoints.push(
+      new THREE.Vector3(
+        Math.cos(angle) * data.distance,
+        0,
+        Math.sin(angle) * data.distance
+      )
+    );
+  }
+
+  orbitGeometry.setFromPoints(orbitPoints);
+
+  const orbit = new THREE.LineLoop(
+    orbitGeometry,
+    new THREE.LineBasicMaterial({
+      color: 0x38405c,
+      transparent: true,
+      opacity: 0.6
+    })
+  );
+
+  scene.add(orbit);
+
+  // Saturn rings
+  if (data.name === "Saturn") {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(3.2, 4.7, 64),
+      new THREE.MeshBasicMaterial({
+        color: 0xd9bd83,
+        side: THREE.DoubleSide
+      })
+    );
+
+    ring.rotation.x = -Math.PI / 2;
+    mesh.add(ring);
+  }
+
+  planets.push({
+    mesh,
+    data,
+    angle: index * 0.7,
+    moon: null
+  });
+});
+
+// Earth's Moon
+const earth = planets[2];
+
+const moon = new THREE.Mesh(
+  new THREE.SphereGeometry(0.34, 24, 24),
+  new THREE.MeshStandardMaterial({
+    color: 0xcccccc
+  })
+);
+
+scene.add(moon);
+earth.moon = moon;
+
+// Controls
+let running = true;
+let speed = 1;
+
+document.getElementById("play").onclick = function() {
+  running = !running;
+  this.textContent = running ? "Ⅱ Pause" : "▶ Play";
+};
+
+document.getElementById("speed").oninput = function() {
+  speed = Number(this.value);
+  document.getElementById("speedValue").textContent =
+    speed.toFixed(1) + "×";
+};
+
+document.getElementById("reset").onclick = function() {
+  camera.position.set(0, 45, 105);
+  camera.lookAt(0, 0, 0);
+  rotationX = 0;
+  rotationY = 0;
+  zoom = 105;
+};
+
+// Touch and mouse rotation
+let rotationX = 0;
+let rotationY = 0;
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+let zoom = 105;
+
+renderer.domElement.addEventListener("pointerdown", e => {
+  dragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+window.addEventListener("pointerup", () => {
+  dragging = false;
+});
+
+window.addEventListener("pointermove", e => {
+  if (!dragging) return;
+
+  rotationY += (e.clientX - lastX) * 0.005;
+  rotationX += (e.clientY - lastY) * 0.005;
+
+  rotationX = Math.max(-1.2, Math.min(1.2, rotationX));
+
+  lastX = e.clientX;
+  lastY = e.clientY;
+});
+
+renderer.domElement.addEventListener("wheel", e => {
+  zoom += e.deltaY * 0.08;
+  zoom = Math.max(35, Math.min(180, zoom));
+});
+
+// Planet selection
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+
+renderer.domElement.addEventListener("click", e => {
+  if (Math.abs(e.clientX - lastX) > 5) return;
+
+  const rect = renderer.domElement.getBoundingClientRect();
+
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(pointer, camera);
+
+  const hits = raycaster.intersectObjects([
+    sun,
+    ...planets.map(p => p.mesh)
+  ]);
+
+  if (hits.length) {
+    const selected = hits[0].object;
+
+    if (selected === sun) {
+      document.getElementById("name").textContent = "The Sun ☀️";
+      document.getElementById("description").textContent =
+        "The star at the centre of our Solar System.";
+    } else {
+      const planet = planets.find(p => p.mesh === selected);
+
+      document.getElementById("name").textContent =
+        planet.data.name;
+
+      document.getElementById("description").textContent =
+        planet.data.description;
+    }
+  }
+});
+
+// Animation
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const delta = Math.min(clock.getDelta(), 0.05);
+
+  if (running) {
+    sun.rotation.y += delta * 0.15;
+
+    planets.forEach(p => {
+      p.angle += delta * p.data.speed * 0.3 * speed;
+
+      p.mesh.position.x =
+        Math.cos(p.angle) * p.data.distance;
+
+      p.mesh.position.z =
+        Math.sin(p.angle) * p.data.distance;
+
+      p.mesh.rotation.y += delta * 0.4;
+    });
+
+    const earthPos = earth.mesh.position;
+
+    const moonAngle = clock.elapsedTime * 1.2;
+
+    moon.position.set(
+      earthPos.x + Math.cos(moonAngle) * 2,
+      earthPos.y,
+      earthPos.z + Math.sin(moonAngle) * 2
+    );
+  }
+
+  const x = Math.sin(rotationY) * zoom;
+  const z = Math.cos(rotationY) * zoom;
+
+  camera.position.set(
+    x,
+    35 + rotationX * 40,
+    z
+  );
+
+  camera.lookAt(0, 0, 0);
+
+  renderer.render(scene, camera);
+}
+
+window.addEventListener("resize", () => {
+  camera.aspect = container.clientWidth / container.clientHeight;
+  camera.updateProjectionMatrix();
+
+  renderer.setSize(
+    container.clientWidth,
+    container.clientHeight
+  );
+});
+
+document.getElementById("loading").style.display = "none";
+
+animate();
+
+</script>
 </body>
 </html>
