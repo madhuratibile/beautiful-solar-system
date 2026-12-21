@@ -89,6 +89,21 @@ input {
   accent-color: #ffd166;
 }
 
+.zoom-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.zoom-controls button {
+  font-size: 20px;
+  width: 48px;
+  height: 45px;
+  padding: 5px;
+}
+
 footer {
   padding: 20px;
   text-align: center;
@@ -96,13 +111,10 @@ footer {
   font-size: 12px;
 }
 
-/* DETAILS PAGE */
-
 #detailsPage {
   display: none;
   min-height: 100vh;
-  background:
-    radial-gradient(circle at top, #172b58, #02030d 65%);
+  background: radial-gradient(circle at top, #172b58, #02030d 65%);
   padding: 20px;
 }
 
@@ -204,10 +216,7 @@ footer {
 
 <section class="panel">
   <h2>Explore the Solar System</h2>
-  <p>
-    Tap the Sun, Moon or any planet to discover
-    its scientific information.
-  </p>
+  <p>Tap the Sun, Moon or any planet to discover its information.</p>
 
   <br>
 
@@ -216,9 +225,17 @@ footer {
 
   <p style="margin-top:15px">
     Orbit Speed:
-    <input id="speed" type="range"
-    min="0" max="3" value="1" step="0.1">
+    <input id="speed" type="range" min="0" max="3" value="1" step="0.1">
     <span id="speedValue">1.0×</span>
+  </p>
+
+  <div class="zoom-controls">
+    <button id="zoomIn" aria-label="Zoom in">＋</button>
+    <button id="zoomOut" aria-label="Zoom out">－</button>
+  </div>
+
+  <p style="margin-top:8px;font-size:12px">
+    Drag to rotate · Pinch to zoom · Tap a planet for details
   </p>
 </section>
 
@@ -227,8 +244,6 @@ footer {
 </footer>
 
 </div>
-
-<!-- DETAILS PAGE -->
 
 <div id="detailsPage">
 
@@ -285,7 +300,6 @@ import * as THREE from "three";
 const container = document.getElementById("scene");
 
 const scene = new THREE.Scene();
-
 scene.background = new THREE.Color(0x02030d);
 
 const camera = new THREE.PerspectiveCamera(
@@ -304,34 +318,25 @@ antialias: true
 });
 
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-renderer.setSize(
-container.clientWidth,
-container.clientHeight
-);
-
+renderer.setSize(container.clientWidth, container.clientHeight);
 container.appendChild(renderer.domElement);
 
 scene.add(new THREE.AmbientLight(0xffffff, 0.7));
 
 const light = new THREE.PointLight(0xffffff, 3, 300);
-
 scene.add(light);
 
 // STARS
 
 const starGeometry = new THREE.BufferGeometry();
-
 const starPositions = [];
 
 for(let i=0;i<2000;i++){
-
 starPositions.push(
 (Math.random()-0.5)*600,
 (Math.random()-0.5)*400,
 (Math.random()-0.5)*600
 );
-
 }
 
 starGeometry.setAttribute(
@@ -353,9 +358,7 @@ scene.add(stars);
 
 const sun = new THREE.Mesh(
 new THREE.SphereGeometry(5,48,48),
-new THREE.MeshBasicMaterial({
-color:0xffa500
-})
+new THREE.MeshBasicMaterial({color:0xffa500})
 );
 
 scene.add(sun);
@@ -371,122 +374,73 @@ opacity:0.2
 
 scene.add(sunGlow);
 
-// PLANET INFORMATION
+// PLANET DATA
 
 const data = [
-
 {
-name:"Mercury",
-emoji:"☿️",
-color:0xaaaaaa,
-size:0.65,
-distance:9,
-speed:1.6,
-type:"Terrestrial Planet",
-diameter:"4,879 km",
+name:"Mercury",emoji:"☿️",color:0xaaaaaa,
+size:0.65,distance:9,speed:1.6,
+type:"Terrestrial Planet",diameter:"4,879 km",
 year:"88 Earth days",
 description:"Mercury is the smallest planet in our Solar System and the closest planet to the Sun.",
 facts:"Mercury has extreme temperature differences between day and night. It has almost no atmosphere."
 },
-
 {
-name:"Venus",
-emoji:"♀️",
-color:0xe6b36a,
-size:1.05,
-distance:14,
-speed:1.2,
-type:"Terrestrial Planet",
-diameter:"12,104 km",
+name:"Venus",emoji:"♀️",color:0xe6b36a,
+size:1.05,distance:14,speed:1.2,
+type:"Terrestrial Planet",diameter:"12,104 km",
 year:"225 Earth days",
 description:"Venus is the second planet from the Sun. It has a very thick atmosphere.",
 facts:"Venus is the hottest planet in our Solar System. It rotates in the opposite direction to most planets."
 },
-
 {
-name:"Earth",
-emoji:"🌍",
-color:0x168bff,
-size:1.25,
-distance:20,
-speed:1,
-type:"Terrestrial Planet",
-diameter:"12,742 km",
+name:"Earth",emoji:"🌍",color:0x168bff,
+size:1.25,distance:20,speed:1,
+type:"Terrestrial Planet",diameter:"12,742 km",
 year:"365.25 days",
 description:"Earth is our home planet. It is the only planet currently known to support life.",
 facts:"Earth has liquid water on its surface, a protective atmosphere and one natural satellite called the Moon."
 },
-
 {
-name:"Mars",
-emoji:"🔴",
-color:0xd94b35,
-size:0.9,
-distance:27,
-speed:0.8,
-type:"Terrestrial Planet",
-diameter:"6,779 km",
+name:"Mars",emoji:"🔴",color:0xd94b35,
+size:0.9,distance:27,speed:0.8,
+type:"Terrestrial Planet",diameter:"6,779 km",
 year:"687 Earth days",
 description:"Mars is known as the Red Planet because of iron-rich dust on its surface.",
 facts:"Mars has the largest volcano known in the Solar System, Olympus Mons."
 },
-
 {
-name:"Jupiter",
-emoji:"🟠",
-color:0xd9a477,
-size:3.1,
-distance:38,
-speed:0.5,
-type:"Gas Giant",
-diameter:"139,820 km",
+name:"Jupiter",emoji:"🟠",color:0xd9a477,
+size:3.1,distance:38,speed:0.5,
+type:"Gas Giant",diameter:"139,820 km",
 year:"11.86 Earth years",
 description:"Jupiter is the largest planet in our Solar System.",
 facts:"Jupiter has a famous Great Red Spot, which is a giant storm."
 },
-
 {
-name:"Saturn",
-emoji:"🪐",
-color:0xe8d39a,
-size:2.6,
-distance:51,
-speed:0.4,
-type:"Gas Giant",
-diameter:"116,460 km",
+name:"Saturn",emoji:"🪐",color:0xe8d39a,
+size:2.6,distance:51,speed:0.4,
+type:"Gas Giant",diameter:"116,460 km",
 year:"29.4 Earth years",
 description:"Saturn is famous for its spectacular rings made mostly of ice and rocky material.",
 facts:"Saturn has an extensive ring system and many known moons."
 },
-
 {
-name:"Uranus",
-emoji:"🔵",
-color:0x83dce8,
-size:1.8,
-distance:64,
-speed:0.3,
-type:"Ice Giant",
-diameter:"50,724 km",
+name:"Uranus",emoji:"🔵",color:0x83dce8,
+size:1.8,distance:64,speed:0.3,
+type:"Ice Giant",diameter:"50,724 km",
 year:"84 Earth years",
 description:"Uranus is a distant ice giant with a blue-green colour.",
 facts:"Uranus rotates on its side compared with most planets."
 },
-
 {
-name:"Neptune",
-emoji:"🔵",
-color:0x3159df,
-size:1.7,
-distance:76,
-speed:0.22,
-type:"Ice Giant",
-diameter:"49,244 km",
+name:"Neptune",emoji:"🔵",color:0x3159df,
+size:1.7,distance:76,speed:0.22,
+type:"Ice Giant",diameter:"49,244 km",
 year:"165 Earth years",
 description:"Neptune is the eighth and most distant planet from the Sun.",
 facts:"Neptune has very strong winds and a deep blue appearance."
 }
-
 ];
 
 const planets = [];
@@ -503,22 +457,15 @@ roughness:0.8
 
 scene.add(mesh);
 
-// ORBIT
-
 const points = [];
 
 for(let i=0;i<=180;i++){
-
 const angle=i/180*Math.PI*2;
-
-points.push(
-new THREE.Vector3(
+points.push(new THREE.Vector3(
 Math.cos(angle)*d.distance,
 0,
 Math.sin(angle)*d.distance
-)
-);
-
+));
 }
 
 const orbit = new THREE.LineLoop(
@@ -532,8 +479,6 @@ opacity:0.65
 
 scene.add(orbit);
 
-// SATURN RINGS
-
 if(d.name==="Saturn"){
 
 const ring = new THREE.Mesh(
@@ -545,7 +490,6 @@ side:THREE.DoubleSide
 );
 
 ring.rotation.x=-Math.PI/2;
-
 mesh.add(ring);
 
 }
@@ -562,9 +506,7 @@ angle:index*0.7
 
 const moon = new THREE.Mesh(
 new THREE.SphereGeometry(0.38,24,24),
-new THREE.MeshStandardMaterial({
-color:0xcccccc
-})
+new THREE.MeshStandardMaterial({color:0xcccccc})
 );
 
 scene.add(moon);
@@ -579,8 +521,6 @@ description:"The Moon is Earth's only natural satellite. It orbits our planet an
 facts:"The Moon influences Earth's ocean tides. Its surface has many craters and ancient volcanic plains."
 };
 
-// DETAILS DATA
-
 const sunData = {
 name:"The Sun",
 emoji:"☀️",
@@ -591,31 +531,24 @@ description:"The Sun is the star at the centre of our Solar System. Its gravity 
 facts:"The Sun is made mostly of hydrogen and helium. Its energy comes from nuclear fusion in its core."
 };
 
-// OPEN DETAILS
+// DETAILS PAGE
 
 function openDetails(d){
 
 document.getElementById("homePage").style.display="none";
-
 document.getElementById("detailsPage").style.display="block";
 
 document.getElementById("detailEmoji").textContent=d.emoji;
-
 document.getElementById("detailName").textContent=d.name;
-
 document.getElementById("detailDescription").textContent=d.description;
-
 document.getElementById("detailType").textContent=d.type;
-
 document.getElementById("detailDiameter").textContent=d.diameter;
 
 document.getElementById("detailPosition").textContent=
 d.name==="The Sun"?"Centre of Solar System":
-d.name==="The Moon"?"Orbits Earth":
-"Solar System";
+d.name==="The Moon"?"Orbits Earth":"Solar System";
 
 document.getElementById("detailYear").textContent=d.year;
-
 document.getElementById("detailFacts").textContent=d.facts;
 
 }
@@ -623,8 +556,9 @@ document.getElementById("detailFacts").textContent=d.facts;
 window.goBack=function(){
 
 document.getElementById("detailsPage").style.display="none";
-
 document.getElementById("homePage").style.display="block";
+
+resize();
 
 };
 
@@ -636,7 +570,6 @@ let speed=1;
 document.getElementById("play").onclick=function(){
 
 running=!running;
-
 this.textContent=running?"Ⅱ Pause":"▶ Play";
 
 };
@@ -650,7 +583,29 @@ speed.toFixed(1)+"×";
 
 };
 
-document.getElementById("reset").onclick=function(){
+// RESET AND BUTTON ZOOM
+
+function updateZoom(){
+
+zoom=Math.max(25,Math.min(200,zoom));
+
+}
+
+document.getElementById("zoomIn").onclick=()=>{
+
+zoom-=10;
+updateZoom();
+
+};
+
+document.getElementById("zoomOut").onclick=()=>{
+
+zoom+=10;
+updateZoom();
+
+};
+
+document.getElementById("reset").onclick=()=>{
 
 rotationX=0;
 rotationY=0;
@@ -658,7 +613,7 @@ zoom=105;
 
 };
 
-// DRAG AND ZOOM
+// MOUSE ROTATION
 
 let dragging=false;
 let moved=false;
@@ -674,7 +629,6 @@ moved=false;
 
 startX=e.clientX;
 startY=e.clientY;
-
 lastX=e.clientX;
 lastY=e.clientY;
 
@@ -688,16 +642,10 @@ dragging=false;
 
 if(Math.abs(e.clientX-startX)>8 ||
 Math.abs(e.clientY-startY)>8){
-
 moved=true;
-
 }
 
-if(!moved){
-
-selectObject(e);
-
-}
+if(!moved)selectObject(e);
 
 });
 
@@ -710,9 +658,7 @@ const dy=e.clientY-lastY;
 
 if(Math.abs(e.clientX-startX)>8 ||
 Math.abs(e.clientY-startY)>8){
-
 moved=true;
-
 }
 
 rotationY+=dx*0.005;
@@ -725,18 +671,60 @@ lastY=e.clientY;
 
 });
 
+// MOUSE SCROLL ZOOM
+
 renderer.domElement.addEventListener("wheel",e=>{
 
-zoom+=e.deltaY*0.08;
-
-zoom=Math.max(35,Math.min(180,zoom));
+zoom+=e.deltaY*0.12;
+updateZoom();
 
 },{passive:true});
 
-// SELECT PLANET
+// TWO FINGER PINCH ZOOM
+
+let lastPinchDistance=0;
+
+renderer.domElement.addEventListener("touchstart",e=>{
+
+if(e.touches.length===2){
+
+lastPinchDistance=Math.hypot(
+e.touches[0].clientX-e.touches[1].clientX,
+e.touches[0].clientY-e.touches[1].clientY
+);
+
+}
+
+},{passive:true});
+
+renderer.domElement.addEventListener("touchmove",e=>{
+
+if(e.touches.length===2){
+
+const newDistance=Math.hypot(
+e.touches[0].clientX-e.touches[1].clientX,
+e.touches[0].clientY-e.touches[1].clientY
+);
+
+zoom-=(newDistance-lastPinchDistance)*0.25;
+
+updateZoom();
+
+lastPinchDistance=newDistance;
+
+}
+
+},{passive:true});
+
+renderer.domElement.addEventListener("touchend",()=>{
+
+lastPinchDistance=0;
+
+},{passive:true});
+
+// PLANET CLICK
 
 const raycaster=new THREE.Raycaster();
-
 const pointer=new THREE.Vector2();
 
 function selectObject(e){
@@ -744,7 +732,6 @@ function selectObject(e){
 const rect=renderer.domElement.getBoundingClientRect();
 
 pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
-
 pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
 
 raycaster.setFromCamera(pointer,camera);
@@ -762,28 +749,18 @@ if(hits.length===0)return;
 const selected=hits[0].object;
 
 if(selected===sun){
-
 openDetails(sunData);
-
 return;
-
 }
 
 if(selected===moon){
-
 openDetails(moonData);
-
 return;
-
 }
 
 const planet=planets.find(p=>p.mesh===selected);
 
-if(planet){
-
-openDetails(planet.data);
-
-}
+if(planet)openDetails(planet.data);
 
 }
 
@@ -806,7 +783,6 @@ planets.forEach(p=>{
 p.angle+=delta*p.data.speed*0.3*speed;
 
 p.mesh.position.x=Math.cos(p.angle)*p.data.distance;
-
 p.mesh.position.z=Math.sin(p.angle)*p.data.distance;
 
 p.mesh.rotation.y+=delta*0.4;
@@ -839,21 +815,21 @@ renderer.render(scene,camera);
 
 function resize(){
 
-camera.aspect=container.clientWidth/container.clientHeight;
+const width=container.clientWidth;
+const height=container.clientHeight;
 
+if(!width||!height)return;
+
+camera.aspect=width/height;
 camera.updateProjectionMatrix();
 
-renderer.setSize(
-container.clientWidth,
-container.clientHeight
-);
+renderer.setSize(width,height);
 
 }
 
 window.addEventListener("resize",resize);
 
 resize();
-
 animate();
 
 </script>
