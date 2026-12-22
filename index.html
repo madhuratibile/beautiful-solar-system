@@ -97,7 +97,6 @@ body {
 .speed-label {
   color: #a8c9ff;
   font-size: 10px;
-  margin-right: 2px;
 }
 
 #detailsPage {
@@ -124,27 +123,51 @@ body {
 #planetName {
   font-size: 30px;
   margin-bottom: 12px;
-  color: #fff;
+}
+
+#planetSubtitle {
+  color: #9fc6ff;
+  margin-bottom: 15px;
+  font-size: 14px;
 }
 
 #planetDescription {
-  max-width: 600px;
-  margin: 15px auto;
-  line-height: 1.7;
+  max-width: 650px;
+  margin: 15px auto 25px;
+  line-height: 1.8;
   color: #d5e3ff;
   font-size: 15px;
 }
 
-.facts {
-  max-width: 500px;
-  margin: 20px auto;
+.info-section {
+  max-width: 650px;
+  margin: 15px auto;
   padding: 16px;
   background: rgba(16, 28, 53, 0.9);
   border: 1px solid #38598b;
-  border-radius: 15px;
-  line-height: 2;
+  border-radius: 14px;
   text-align: left;
+}
+
+.info-section h2 {
+  color: #8fc2ff;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.info-section p {
+  color: #e0eaff;
   font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 7px;
+}
+
+.info-section li {
+  color: #e0eaff;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-left: 20px;
+  margin-bottom: 5px;
 }
 
 .backButton {
@@ -177,6 +200,10 @@ body {
     padding: 6px 7px;
     font-size: 10px;
   }
+
+  .info-section {
+    padding: 13px;
+  }
 }
 </style>
 
@@ -194,9 +221,7 @@ body {
 <div id="homePage">
 
   <div class="heading">🌌 3D SOLAR SYSTEM</div>
-
   <div id="loading">Loading Solar System...</div>
-
   <div id="scene"></div>
 
   <div class="controls">
@@ -227,10 +252,11 @@ body {
   <div id="planetVisual"></div>
 
   <h1 id="planetName"></h1>
+  <div id="planetSubtitle"></div>
 
   <p id="planetDescription"></p>
 
-  <div class="facts" id="planetFacts"></div>
+  <div id="informationSections"></div>
 
   <button class="backButton" onclick="goBack()">
     Back to Solar System
@@ -261,7 +287,6 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 container.appendChild(renderer.domElement);
 
-// Lights
 scene.add(new THREE.AmbientLight(0xffffff, 0.65));
 
 const sunLight = new THREE.PointLight(0xffffff, 3.5, 500);
@@ -284,139 +309,805 @@ const textures = {
   Moon: base + "moon_1024.jpg"
 };
 
+/* ==============================
+   PLANET INFORMATION DATABASE
+============================== */
+
 const info = {
-  Sun: {
-    size: 8,
-    distance: 0,
-    speed: 0,
-    description: "The Sun is the star at the centre of our Solar System. It provides light and heat to Earth.",
-    facts: [
-      "Type: Star",
-      "Surface temperature: About 5,500°C",
-      "Main gases: Hydrogen and Helium",
-      "Position: Centre of Solar System"
-    ]
-  },
 
-  Mercury: {
-    size: 0.8,
-    distance: 13,
-    speed: 0.04,
-    description: "Mercury is the smallest planet and the closest planet to the Sun.",
-    facts: [
-      "Type: Rocky planet",
-      "Position: 1st planet",
-      "Moons: 0",
-      "Year: 88 Earth days"
-    ]
-  },
+Sun: {
+  size: 8,
+  distance: 0,
+  speed: 0,
+  subtitle: "The Star at the Centre of Our Solar System",
 
-  Venus: {
-    size: 1.3,
-    distance: 19,
-    speed: 0.03,
-    description: "Venus is the hottest planet in our Solar System.",
-    facts: [
-      "Type: Rocky planet",
-      "Position: 2nd planet",
-      "Moons: 0",
-      "Atmosphere: Mainly carbon dioxide"
-    ]
-  },
+  description:
+  "The Sun is the central star of our Solar System. Its gravity holds the planets, asteroids and other objects in their orbits. It produces energy through nuclear fusion, converting hydrogen into helium.",
 
-  Earth: {
-    size: 1.5,
-    distance: 26,
-    speed: 0.025,
-    description: "Earth is our home planet. It has liquid water and supports life.",
-    facts: [
-      "Type: Rocky planet",
-      "Position: 3rd planet",
-      "Natural satellite: Moon",
-      "Surface: About 71% water"
-    ]
-  },
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Category: G-type main-sequence star",
+        "Age: About 4.6 billion years",
+        "Location: Centre of the Solar System",
+        "Shape: Nearly spherical",
+        "Colour: White when viewed from space"
+      ]
+    },
+    {
+      title: "📏 Size and Structure",
+      items: [
+        "Diameter: About 1.39 million kilometres",
+        "Mass: About 1.989 × 10³⁰ kilograms",
+        "The Sun contains almost all the mass of the Solar System",
+        "Main layers: Core, radiative zone, convective zone, photosphere, chromosphere and corona"
+      ]
+    },
+    {
+      title: "🔥 Temperature and Energy",
+      items: [
+        "Photosphere temperature: About 5,500°C",
+        "Core temperature: About 15 million°C",
+        "Energy is produced by nuclear fusion",
+        "Main elements: Hydrogen and Helium"
+      ]
+    },
+    {
+      title: "🌞 Rotation and Activity",
+      items: [
+        "The Sun rotates at different speeds at different latitudes",
+        "Its equatorial rotation takes about 25 Earth days",
+        "Solar activity includes sunspots, solar flares and coronal mass ejections",
+        "The solar wind flows throughout the Solar System"
+      ]
+    },
+    {
+      title: "🚀 Exploration",
+      items: [
+        "Parker Solar Probe studies the Sun's outer atmosphere",
+        "Solar Orbiter studies the Sun and its magnetic activity",
+        "SOHO observes the Sun and its atmosphere"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Sunlight takes about 8 minutes 20 seconds to reach Earth",
+        "The Sun is not a solid object",
+        "It will eventually become a red giant",
+        "It provides most of the energy that supports life on Earth"
+      ]
+    }
+  ]
+},
 
-  Mars: {
-    size: 1.1,
-    distance: 34,
-    speed: 0.02,
-    description: "Mars is known as the Red Planet because of its reddish surface.",
-    facts: [
-      "Type: Rocky planet",
-      "Position: 4th planet",
-      "Moons: 2",
-      "Surface: Rocky and dusty"
-    ]
-  },
+Mercury: {
+  size: 0.8,
+  distance: 13,
+  speed: 0.04,
+  subtitle: "The Smallest Planet",
 
-  Jupiter: {
-    size: 4.5,
-    distance: 45,
-    speed: 0.012,
-    description: "Jupiter is the largest planet in our Solar System.",
-    facts: [
-      "Type: Gas giant",
-      "Position: 5th planet",
-      "Feature: Great Red Spot",
-      "Moons: Many"
-    ]
-  },
+  description:
+  "Mercury is the smallest planet in our Solar System and the closest to the Sun. It has a rocky surface covered with craters. Because it has almost no atmosphere to retain heat, its temperatures vary greatly between day and night.",
 
-  Saturn: {
-    size: 3.8,
-    distance: 59,
-    speed: 0.009,
-    description: "Saturn is famous for its beautiful rings made mainly of ice and rocky particles.",
-    facts: [
-      "Type: Gas giant",
-      "Position: 6th planet",
-      "Feature: Large ring system",
-      "Moons: Many"
-    ]
-  },
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Position: First planet from the Sun",
+        "Type: Terrestrial rocky planet",
+        "Age: About 4.5 billion years",
+        "Shape: Nearly spherical",
+        "Colour: Grey"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Diameter: About 4,879 kilometres",
+        "Mass: About 3.30 × 10²³ kilograms",
+        "Gravity: About 38% of Earth's gravity",
+        "Surface: Rocky, heavily cratered and dusty",
+        "Large impact feature: Caloris Basin"
+      ]
+    },
+    {
+      title: "☀️ Orbit and Rotation",
+      items: [
+        "Average distance from Sun: 57.9 million kilometres",
+        "One year: 88 Earth days",
+        "One rotation: About 59 Earth days",
+        "Orbit is highly elliptical",
+        "It has a 3:2 spin-orbit resonance"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Temperature",
+      items: [
+        "Has an extremely thin exosphere",
+        "Daytime temperature: Can reach about 430°C",
+        "Nighttime temperature: Can fall to about -180°C",
+        "The exosphere contains atoms such as oxygen, sodium and hydrogen"
+      ]
+    },
+    {
+      title: "🌙 Moons and Rings",
+      items: [
+        "Natural moons: 0",
+        "Planetary rings: None"
+      ]
+    },
+    {
+      title: "🚀 Space Missions",
+      items: [
+        "Mariner 10 was the first spacecraft to visit Mercury",
+        "MESSENGER orbited Mercury and mapped much of its surface",
+        "BepiColombo is a joint ESA-JAXA mission studying Mercury"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Mercury is the smallest planet",
+        "It has water ice in some permanently shadowed polar craters",
+        "It has no substantial atmosphere",
+        "It is named after the Roman messenger god"
+      ]
+    }
+  ]
+},
 
-  Uranus: {
-    size: 2.7,
-    distance: 72,
-    speed: 0.007,
-    description: "Uranus is an ice giant that rotates on its side.",
-    facts: [
-      "Type: Ice giant",
-      "Position: 7th planet",
-      "Colour: Blue-green",
-      "Atmosphere: Contains methane"
-    ]
-  },
+Venus: {
+  size: 1.3,
+  distance: 19,
+  speed: 0.03,
+  subtitle: "The Hottest Planet",
 
-  Neptune: {
-    size: 2.6,
-    distance: 85,
-    speed: 0.005,
-    description: "Neptune is the farthest recognised planet from the Sun.",
-    facts: [
-      "Type: Ice giant",
-      "Position: 8th planet",
-      "Colour: Deep blue",
-      "Feature: Very strong winds"
-    ]
-  },
+  description:
+  "Venus is the second planet from the Sun. It is similar to Earth in size but has a very different environment. Its thick carbon dioxide atmosphere traps heat and creates an extreme greenhouse effect.",
 
-  Moon: {
-    size: 0.42,
-    distance: 3,
-    speed: 0.06,
-    description: "The Moon is Earth's natural satellite. Its surface has many craters.",
-    facts: [
-      "Type: Natural satellite",
-      "Orbits: Earth",
-      "Surface: Rocky and cratered",
-      "Gravity: About 1/6 of Earth's"
-    ]
-  }
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Position: Second planet from the Sun",
+        "Type: Terrestrial rocky planet",
+        "Age: About 4.5 billion years",
+        "Often called Earth's sister planet",
+        "Named after the Roman goddess of love"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Diameter: About 12,104 kilometres",
+        "Mass: About 4.87 × 10²⁴ kilograms",
+        "Gravity: About 90% of Earth's gravity",
+        "Surface: Volcanic plains, mountains and impact craters",
+        "Major highland regions include Ishtar Terra and Aphrodite Terra"
+      ]
+    },
+    {
+      title: "☀️ Orbit and Rotation",
+      items: [
+        "Average distance from Sun: 108.2 million kilometres",
+        "One year: About 225 Earth days",
+        "One rotation: About 243 Earth days",
+        "Rotates in the opposite direction to most planets",
+        "Its rotation is extremely slow"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Temperature",
+      items: [
+        "Average surface temperature: About 465°C",
+        "Atmosphere is mostly carbon dioxide",
+        "Thick clouds contain sulphuric acid droplets",
+        "Surface pressure is about 92 times Earth's sea-level pressure",
+        "Powerful greenhouse effect makes Venus the hottest planet"
+      ]
+    },
+    {
+      title: "🌙 Moons and Rings",
+      items: [
+        "Natural moons: 0",
+        "Planetary rings: None"
+      ]
+    },
+    {
+      title: "🚀 Space Missions",
+      items: [
+        "NASA's Magellan mapped Venus using radar",
+        "Venera spacecraft from the Soviet Union studied and landed on Venus",
+        "Akatsuki studied Venus's atmosphere",
+        "DAVINCI and VERITAS are planned NASA missions"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Venus is the hottest planet",
+        "Its day is longer than its year",
+        "It is the brightest planet in Earth's night sky",
+        "Its thick clouds hide the surface from ordinary visible-light observation"
+      ]
+    }
+  ]
+},
+
+Earth: {
+  size: 1.5,
+  distance: 26,
+  speed: 0.025,
+  subtitle: "Our Home Planet",
+
+  description:
+  "Earth is the third planet from the Sun and the only world currently known to support life. It has liquid water on its surface, a protective atmosphere and a magnetic field. Its diverse environments support millions of species.",
+
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Position: Third planet from the Sun",
+        "Type: Terrestrial rocky planet",
+        "Age: About 4.54 billion years",
+        "Shape: Oblate spheroid",
+        "Natural satellite: The Moon"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Mean diameter: About 12,742 kilometres",
+        "Mass: About 5.97 × 10²⁴ kilograms",
+        "Surface gravity: About 9.81 m/s²",
+        "About 71% of the surface is covered by water",
+        "Major layers: Crust, mantle, outer core and inner core"
+      ]
+    },
+    {
+      title: "☀️ Orbit and Rotation",
+      items: [
+        "Average distance from Sun: About 149.6 million kilometres",
+        "One year: About 365.25 days",
+        "One rotation: About 24 hours",
+        "Axial tilt: About 23.4 degrees",
+        "Its axial tilt causes the seasons"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Climate",
+      items: [
+        "Atmosphere: About 78% nitrogen and 21% oxygen",
+        "Other gases include argon and carbon dioxide",
+        "Average surface temperature: About 15°C",
+        "The atmosphere protects life and helps regulate temperature",
+        "Earth has a global magnetic field"
+      ]
+    },
+    {
+      title: "🌙 Moon and Natural Satellite",
+      items: [
+        "Earth has one natural satellite: The Moon",
+        "Average Moon distance: About 384,400 kilometres",
+        "The Moon influences Earth's ocean tides",
+        "Earth has no planetary ring system"
+      ]
+    },
+    {
+      title: "🚀 Space Exploration",
+      items: [
+        "The International Space Station orbits Earth",
+        "Earth-observation satellites monitor weather and climate",
+        "The Apollo missions carried humans to the Moon",
+        "Many spacecraft study Earth from orbit"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Earth is the only known planet with life",
+        "It has liquid water on its surface",
+        "Its atmosphere makes breathing possible for many organisms",
+        "Earth's magnetic field helps shield it from charged particles",
+        "It is the densest planet in the Solar System"
+      ]
+    }
+  ]
+},
+
+Moon: {
+  size: 0.42,
+  distance: 3,
+  speed: 0.06,
+  subtitle: "Earth's Natural Satellite",
+
+  description:
+  "The Moon is Earth's only natural satellite. It is a rocky world with a crater-covered surface. The Moon reflects sunlight and plays an important role in Earth's ocean tides and natural cycles.",
+
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Type: Natural satellite",
+        "Parent planet: Earth",
+        "Age: About 4.5 billion years",
+        "Shape: Nearly spherical",
+        "It is the fifth-largest natural satellite in the Solar System"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Diameter: About 3,475 kilometres",
+        "Mass: About 7.35 × 10²² kilograms",
+        "Gravity: About 1/6 of Earth's gravity",
+        "Surface: Rocky, dusty and covered with impact craters",
+        "Surface regions include dark maria and bright highlands"
+      ]
+    },
+    {
+      title: "🌍 Orbit and Rotation",
+      items: [
+        "Average distance from Earth: About 384,400 kilometres",
+        "Orbital period relative to stars: About 27.3 days",
+        "Same side generally faces Earth because it is tidally locked",
+        "It takes about 29.5 days to complete a cycle of phases",
+        "Its orbit is slightly elliptical"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Temperature",
+      items: [
+        "The Moon has an extremely thin exosphere",
+        "Daytime surface temperature can reach about 127°C",
+        "Nighttime temperature can fall to about -173°C",
+        "There is no breathable atmosphere",
+        "Water ice exists in some permanently shadowed polar regions"
+      ]
+    },
+    {
+      title: "🌙 Phases and Features",
+      items: [
+        "Main phases: New Moon, First Quarter, Full Moon and Last Quarter",
+        "Prominent craters include Tycho and Copernicus",
+        "Dark plains are called lunar maria",
+        "The Moon causes much of Earth's ocean tidal variation"
+      ]
+    },
+    {
+      title: "🚀 Space Missions",
+      items: [
+        "Apollo 11 carried the first humans to the lunar surface in 1969",
+        "Luna missions explored the Moon",
+        "Chandrayaan missions studied the lunar surface",
+        "NASA's Lunar Reconnaissance Orbiter maps the Moon",
+        "Many countries continue lunar exploration"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "The Moon shines by reflecting sunlight",
+        "It slowly moves away from Earth",
+        "Its surface preserves many ancient impact craters",
+        "It helps stabilise Earth's axial tilt",
+        "There is no sound transmission through a lunar vacuum"
+      ]
+    }
+  ]
+},
+
+Mars: {
+  size: 1.1,
+  distance: 34,
+  speed: 0.02,
+  subtitle: "The Red Planet",
+
+  description:
+  "Mars is the fourth planet from the Sun. It is a cold desert world with a thin atmosphere and a reddish surface. Scientists study Mars to understand its past climate and whether microbial life could ever have existed there.",
+
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Position: Fourth planet from the Sun",
+        "Type: Terrestrial rocky planet",
+        "Age: About 4.6 billion years",
+        "Nickname: The Red Planet",
+        "Named after the Roman god of war"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Diameter: About 6,779 kilometres",
+        "Mass: About 6.42 × 10²³ kilograms",
+        "Gravity: About 38% of Earth's gravity",
+        "Surface: Rocky, dusty and rich in iron minerals",
+        "Olympus Mons is the largest known volcano in the Solar System",
+        "Valles Marineris is a vast canyon system"
+      ]
+    },
+    {
+      title: "☀️ Orbit and Rotation",
+      items: [
+        "Average distance from Sun: About 227.9 million kilometres",
+        "One year: About 687 Earth days",
+        "One day: About 24 hours and 37 minutes",
+        "Axial tilt: About 25 degrees",
+        "Mars experiences seasons"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Temperature",
+      items: [
+        "Atmosphere is mostly carbon dioxide",
+        "Average temperature: About -65°C",
+        "Atmosphere is very thin",
+        "Dust storms can cover large areas",
+        "Water ice exists at the poles and underground"
+      ]
+    },
+    {
+      title: "🌙 Moons and Rings",
+      items: [
+        "Two natural moons: Phobos and Deimos",
+        "Both moons are small and irregularly shaped",
+        "Mars has no confirmed ring system"
+      ]
+    },
+    {
+      title: "🚀 Space Missions",
+      items: [
+        "Viking 1 and Viking 2 landed on Mars",
+        "Curiosity rover studies Martian geology",
+        "Perseverance rover explores Jezero Crater",
+        "Ingenuity demonstrated powered flight on another planet",
+        "Mangalyaan was India's Mars Orbiter Mission"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Mars has the largest volcano in the Solar System",
+        "Its sky can appear dusty and hazy",
+        "Evidence shows that liquid water existed in its ancient past",
+        "Scientists investigate whether Mars once had conditions suitable for life"
+      ]
+    }
+  ]
+},
+
+Jupiter: {
+  size: 4.5,
+  distance: 45,
+  speed: 0.012,
+  subtitle: "The Largest Planet",
+
+  description:
+  "Jupiter is the fifth planet from the Sun and the largest planet in the Solar System. It is a gas giant made mostly of hydrogen and helium. Its atmosphere contains colourful cloud bands and enormous storms.",
+
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Position: Fifth planet from the Sun",
+        "Type: Gas giant",
+        "Age: About 4.6 billion years",
+        "Largest planet in the Solar System",
+        "Has no solid surface like Earth"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Diameter: About 139,820 kilometres",
+        "Mass: About 1.90 × 10²⁷ kilograms",
+        "Gravity near cloud tops: About 2.5 times Earth's",
+        "Made mainly of hydrogen and helium",
+        "Has a possible dense central core",
+        "Contains colourful cloud bands"
+      ]
+    },
+    {
+      title: "☀️ Orbit and Rotation",
+      items: [
+        "Average distance from Sun: About 778.6 million kilometres",
+        "One year: About 11.86 Earth years",
+        "One rotation: About 9 hours 56 minutes",
+        "Jupiter has a very rapid rotation",
+        "Its fast rotation produces a noticeable equatorial bulge"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Weather",
+      items: [
+        "Atmosphere mainly contains hydrogen and helium",
+        "Clouds contain ammonia, water and other compounds",
+        "The Great Red Spot is a giant long-lasting storm",
+        "Powerful winds occur in its cloud bands",
+        "Cloud-top temperature is roughly -145°C"
+      ]
+    },
+    {
+      title: "🌙 Moons and Rings",
+      items: [
+        "Jupiter has many confirmed natural satellites",
+        "The four largest are Io, Europa, Ganymede and Callisto",
+        "Ganymede is the largest moon in the Solar System",
+        "Jupiter has a faint ring system"
+      ]
+    },
+    {
+      title: "🚀 Space Missions",
+      items: [
+        "Pioneer and Voyager spacecraft flew past Jupiter",
+        "Galileo studied Jupiter and its moons",
+        "Juno studies Jupiter's atmosphere and interior",
+        "Europa Clipper is designed to investigate Europa"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Jupiter is more massive than all the other planets combined",
+        "Its Great Red Spot is a giant atmospheric storm",
+        "Europa may have a global ocean beneath its icy crust",
+        "Jupiter's magnetic field is extremely powerful"
+      ]
+    }
+  ]
+},
+
+Saturn: {
+  size: 3.8,
+  distance: 59,
+  speed: 0.009,
+  subtitle: "The Ringed Planet",
+
+  description:
+  "Saturn is the sixth planet from the Sun and is famous for its magnificent ring system. It is a gas giant composed mostly of hydrogen and helium. Its rings contain countless pieces of ice and rocky material.",
+
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Position: Sixth planet from the Sun",
+        "Type: Gas giant",
+        "Age: About 4.5 billion years",
+        "Known for its extensive ring system",
+        "Has no solid surface like Earth"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Diameter: About 116,460 kilometres",
+        "Mass: About 5.68 × 10²⁶ kilograms",
+        "Average density: Lower than liquid water",
+        "Made mainly of hydrogen and helium",
+        "Has a flattened shape because of rapid rotation"
+      ]
+    },
+    {
+      title: "☀️ Orbit and Rotation",
+      items: [
+        "Average distance from Sun: About 1.43 billion kilometres",
+        "One year: About 29.4 Earth years",
+        "Rotation: About 10.7 hours",
+        "Axial tilt: About 26.7 degrees",
+        "Saturn experiences long seasons"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Weather",
+      items: [
+        "Atmosphere mainly contains hydrogen and helium",
+        "Cloud layers contain ammonia and other compounds",
+        "Cloud-top temperature is roughly -140°C",
+        "Powerful winds and large storms occur",
+        "A distinctive hexagonal jet stream exists near its north pole"
+      ]
+    },
+    {
+      title: "💍 Rings and Moons",
+      items: [
+        "The rings are made mostly of ice particles and rocky material",
+        "Major ring groups include A, B and C",
+        "Titan is Saturn's largest moon",
+        "Enceladus has icy plumes and a subsurface ocean",
+        "Saturn has many confirmed moons"
+      ]
+    },
+    {
+      title: "🚀 Space Missions",
+      items: [
+        "Pioneer 11 visited Saturn",
+        "Voyager 1 and Voyager 2 studied the planet",
+        "Cassini orbited Saturn for many years",
+        "Huygens landed on Titan in 2005"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Saturn is famous for its beautiful rings",
+        "Its average density is less than water",
+        "Titan has lakes and seas of liquid methane and ethane",
+        "Enceladus releases water-rich plumes into space"
+      ]
+    }
+  ]
+},
+
+Uranus: {
+  size: 2.7,
+  distance: 72,
+  speed: 0.007,
+  subtitle: "The Sideways Ice Giant",
+
+  description:
+  "Uranus is the seventh planet from the Sun. It is an ice giant with a blue-green appearance caused by methane in its atmosphere. Its axis is tilted so dramatically that it rotates almost on its side.",
+
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Position: Seventh planet from the Sun",
+        "Type: Ice giant",
+        "Age: About 4.5 billion years",
+        "Discovered by William Herschel in 1781",
+        "Named after the ancient Greek sky deity"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Diameter: About 50,724 kilometres",
+        "Mass: About 8.68 × 10²⁵ kilograms",
+        "Made mainly of hydrogen, helium and icy materials",
+        "Has no conventional solid surface",
+        "Its interior contains water, ammonia and methane-rich materials"
+      ]
+    },
+    {
+      title: "☀️ Orbit and Rotation",
+      items: [
+        "Average distance from Sun: About 2.87 billion kilometres",
+        "One year: About 84 Earth years",
+        "Rotation: About 17 hours",
+        "Axial tilt: About 98 degrees",
+        "Its unusual tilt creates extreme seasonal patterns"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Temperature",
+      items: [
+        "Atmosphere contains hydrogen, helium and methane",
+        "Methane absorbs red light and contributes to its blue-green colour",
+        "Cloud-top temperature can reach about -224°C",
+        "It has very cold atmospheric conditions",
+        "Its atmosphere has clouds and storms"
+      ]
+    },
+    {
+      title: "🌙 Moons and Rings",
+      items: [
+        "Uranus has 28 known moons",
+        "Major moons include Titania, Oberon, Ariel, Umbriel and Miranda",
+        "It has a faint ring system",
+        "Its rings are dark and narrow"
+      ]
+    },
+    {
+      title: "🚀 Space Missions",
+      items: [
+        "Voyager 2 is the only spacecraft to have visited Uranus closely",
+        "It flew past Uranus in 1986",
+        "The spacecraft studied its atmosphere, rings and moons",
+        "Future missions have been proposed to study Uranus in greater detail"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Uranus rotates almost on its side",
+        "It has a faint ring system",
+        "Its seasons are extremely long",
+        "It is one of the coldest planetary atmospheres measured"
+      ]
+    }
+  ]
+},
+
+Neptune: {
+  size: 2.6,
+  distance: 85,
+  speed: 0.005,
+  subtitle: "The Farthest Planet",
+
+  description:
+  "Neptune is the eighth and farthest recognised planet from the Sun. It is an ice giant with a deep blue appearance. Neptune has extremely powerful winds and a dynamic atmosphere.",
+
+  sections: [
+    {
+      title: "⭐ General Information",
+      items: [
+        "Position: Eighth planet from the Sun",
+        "Type: Ice giant",
+        "Age: About 4.5 billion years",
+        "Discovered in 1846",
+        "Named after the Roman god of the sea"
+      ]
+    },
+    {
+      title: "📏 Size and Physical Features",
+      items: [
+        "Diameter: About 49,244 kilometres",
+        "Mass: About 1.02 × 10²⁶ kilograms",
+        "Made mainly of hydrogen, helium and icy materials",
+        "Has no solid surface like Earth",
+        "Its interior is believed to contain hot, dense fluid materials"
+      ]
+    },
+    {
+      title: "☀️ Orbit and Rotation",
+      items: [
+        "Average distance from Sun: About 4.5 billion kilometres",
+        "One year: About 165 Earth years",
+        "Rotation: About 16 hours",
+        "Axial tilt: About 28 degrees",
+        "Its orbit is nearly circular"
+      ]
+    },
+    {
+      title: "🌡️ Atmosphere and Weather",
+      items: [
+        "Atmosphere contains hydrogen, helium and methane",
+        "Cloud-top temperature is roughly -200°C",
+        "It has some of the fastest winds measured on a planet",
+        "Large dark storms have been observed",
+        "Methane contributes to its blue appearance"
+      ]
+    },
+    {
+      title: "🌙 Moons and Rings",
+      items: [
+        "Neptune has 16 known moons",
+        "Triton is its largest moon",
+        "Triton orbits in a retrograde direction",
+        "Neptune has faint rings and ring arcs"
+      ]
+    },
+    {
+      title: "🚀 Space Missions",
+      items: [
+        "Voyager 2 is the only spacecraft to visit Neptune closely",
+        "It flew past Neptune in 1989",
+        "The spacecraft studied Neptune's atmosphere and moons",
+        "Earth-based and space telescopes continue observing Neptune"
+      ]
+    },
+    {
+      title: "✨ Interesting Facts",
+      items: [
+        "Neptune is the farthest recognised planet from the Sun",
+        "It takes about 165 Earth years to orbit the Sun",
+        "Its moon Triton has a retrograde orbit",
+        "Neptune has extremely powerful winds"
+      ]
+    }
+  ]
+}
+
 };
 
-// Load sphere texture
+/* ==============================
+   3D SOLAR SYSTEM
+============================== */
+
 function makeSphere(name, size, url, isSun = false) {
 
   const geometry = new THREE.SphereGeometry(size, 64, 64);
@@ -465,7 +1156,7 @@ scene.add(new THREE.Points(
 const sun = makeSphere("Sun", 8, textures.Sun, true);
 scene.add(sun);
 
-// Sun glowing outer corona
+// Sun glow
 const glowGeometry = new THREE.SphereGeometry(9.3, 48, 48);
 
 const glowMaterial = new THREE.ShaderMaterial({
@@ -500,21 +1191,9 @@ const glowMaterial = new THREE.ShaderMaterial({
 const sunGlow = new THREE.Mesh(glowGeometry, glowMaterial);
 scene.add(sunGlow);
 
-// Extra glow layers
-const glowSprite = new THREE.Sprite(
-  new THREE.SpriteMaterial({
-    map: createGlowTexture(),
-    color: 0xff8a25,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-  })
-);
-
-glowSprite.scale.set(30, 30, 1);
-scene.add(glowSprite);
-
+// Sun light halo
 function createGlowTexture() {
+
   const canvas = document.createElement("canvas");
   canvas.width = 128;
   canvas.height = 128;
@@ -534,15 +1213,29 @@ function createGlowTexture() {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 128, 128);
 
-  const texture = new THREE.CanvasTexture(canvas);
-  return texture;
+  return new THREE.CanvasTexture(canvas);
 }
+
+const glowSprite = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: createGlowTexture(),
+    color: 0xff8a25,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
+);
+
+glowSprite.scale.set(30, 30, 1);
+scene.add(glowSprite);
 
 // Orbit lines
 function createOrbit(distance) {
+
   const points = [];
 
   for (let i = 0; i <= 180; i++) {
+
     const angle = i / 180 * Math.PI * 2;
 
     points.push(new THREE.Vector3(
@@ -590,6 +1283,7 @@ planetNames.forEach((name, index) => {
   );
 
   group.add(planet);
+
   group.userData.name = name;
   group.userData.distance = data.distance;
   group.userData.speed = data.speed;
@@ -621,7 +1315,7 @@ planetNames.forEach((name, index) => {
     planet.add(ring);
   }
 
-  // Earth's Moon
+  // Moon around Earth
   if (name === "Earth") {
 
     const moonGroup = new THREE.Group();
@@ -645,7 +1339,7 @@ planetNames.forEach((name, index) => {
   }
 });
 
-// Camera controls
+// Camera
 let cameraDistance = 150;
 let rotationX = 0.25;
 let rotationY = 0;
@@ -668,7 +1362,7 @@ function updateCamera() {
 
 updateCamera();
 
-// Zoom buttons
+// Zoom
 document.getElementById("zoomPlus").addEventListener("click", () => {
   cameraDistance = Math.max(22, cameraDistance - 10);
   updateCamera();
@@ -681,6 +1375,7 @@ document.getElementById("zoomMinus").addEventListener("click", () => {
 
 // Play / Pause
 document.getElementById("playButton").addEventListener("click", () => {
+
   playing = !playing;
 
   document.getElementById("playButton").textContent =
@@ -689,6 +1384,7 @@ document.getElementById("playButton").addEventListener("click", () => {
 
 // Reset
 document.getElementById("resetButton").addEventListener("click", () => {
+
   cameraDistance = 150;
   rotationX = 0.25;
   rotationY = 0;
@@ -706,6 +1402,7 @@ document.getElementById("resetButton").addEventListener("click", () => {
 
 // Speed buttons
 document.querySelectorAll(".speed").forEach(button => {
+
   button.addEventListener("click", () => {
 
     speed = Number(button.dataset.speed);
@@ -720,6 +1417,7 @@ document.querySelectorAll(".speed").forEach(button => {
 
 // Mouse wheel zoom
 renderer.domElement.addEventListener("wheel", e => {
+
   e.preventDefault();
 
   cameraDistance += e.deltaY * 0.12;
@@ -741,9 +1439,9 @@ let lastPinch = 0;
 let moved = false;
 let startX = 0;
 let startY = 0;
-let startTime = 0;
 
 function getPinchDistance() {
+
   const points = Array.from(pointers.values());
 
   const dx = points[0].x - points[1].x;
@@ -762,12 +1460,12 @@ renderer.domElement.addEventListener("pointerdown", e => {
   });
 
   if (pointers.size === 1) {
+
     startX = e.clientX;
     startY = e.clientY;
     lastX = e.clientX;
     lastY = e.clientY;
     moved = false;
-    startTime = Date.now();
   }
 
   if (pointers.size === 2) {
@@ -780,8 +1478,6 @@ renderer.domElement.addEventListener("pointermove", e => {
 
   if (!pointers.has(e.pointerId)) return;
 
-  const previous = pointers.get(e.pointerId);
-
   pointers.set(e.pointerId, {
     x: e.clientX,
     y: e.clientY
@@ -792,6 +1488,7 @@ renderer.domElement.addEventListener("pointermove", e => {
     const distance = getPinchDistance();
 
     if (lastPinch > 0) {
+
       cameraDistance -= (distance - lastPinch) * 0.25;
 
       cameraDistance = THREE.MathUtils.clamp(
@@ -811,8 +1508,10 @@ renderer.domElement.addEventListener("pointermove", e => {
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
 
-    if (Math.abs(e.clientX - startX) +
-        Math.abs(e.clientY - startY) > 6) {
+    if (
+      Math.abs(e.clientX - startX) +
+      Math.abs(e.clientY - startY) > 6
+    ) {
       moved = true;
     }
 
@@ -830,6 +1529,7 @@ renderer.domElement.addEventListener("pointermove", e => {
   }
 });
 
+// Select planets
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
@@ -848,7 +1548,9 @@ function selectPlanet(e) {
   const hits = raycaster.intersectObjects(clickable, false);
 
   if (hits.length > 0) {
+
     const name = hits[0].object.userData.name;
+
     if (name) showDetails(name);
   }
 }
@@ -862,16 +1564,16 @@ renderer.domElement.addEventListener("pointerup", e => {
   }
 
   pointers.delete(e.pointerId);
-
   lastPinch = 0;
 });
 
 renderer.domElement.addEventListener("pointercancel", e => {
+
   pointers.delete(e.pointerId);
   lastPinch = 0;
 });
 
-// Details screen
+// Details page
 function showDetails(name) {
 
   const data = info[name];
@@ -883,14 +1585,27 @@ function showDetails(name) {
 
   document.getElementById("planetName").textContent = name;
 
+  document.getElementById("planetSubtitle").textContent =
+    data.subtitle;
+
   document.getElementById("planetDescription").textContent =
     data.description;
 
   document.getElementById("planetVisual").style.backgroundImage =
     `url("${textures[name]}")`;
 
-  document.getElementById("planetFacts").innerHTML =
-    data.facts.map(f => `<div>🌟 ${f}</div>`).join("");
+  const sections = document.getElementById("informationSections");
+
+  sections.innerHTML = data.sections.map(section => `
+    <div class="info-section">
+      <h2>${section.title}</h2>
+      <ul>
+        ${section.items.map(item => `<li>${item}</li>`).join("")}
+      </ul>
+    </div>
+  `).join("");
+
+  document.getElementById("detailsPage").scrollTop = 0;
 }
 
 window.goBack = function() {
@@ -902,7 +1617,7 @@ window.goBack = function() {
 };
 
 // Animation
-let clock = new THREE.Clock();
+const clock = new THREE.Clock();
 
 function animate() {
 
@@ -951,7 +1666,7 @@ document.getElementById("loading").style.display = "none";
 
 animate();
 
-// Responsive resize
+// Responsive screen
 window.addEventListener("resize", () => {
 
   camera.aspect = window.innerWidth / window.innerHeight;
