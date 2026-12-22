@@ -14,7 +14,7 @@
 }
 
 body {
-  background: #02030c;
+  background: #02030b;
   color: white;
   font-family: Arial, sans-serif;
   overflow: hidden;
@@ -22,8 +22,9 @@ body {
 
 #homePage {
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
   position: relative;
+  overflow: hidden;
 }
 
 #scene {
@@ -34,64 +35,96 @@ body {
 
 .heading {
   position: absolute;
-  top: 15px;
+  top: 12px;
+  left: 0;
   width: 100%;
   text-align: center;
-  font-size: 23px;
+  font-size: clamp(15px, 4vw, 23px);
   color: #fff;
-  text-shadow: 0 0 15px #4a9cff;
+  text-shadow: 0 0 15px #68aaff;
   pointer-events: none;
+  z-index: 2;
 }
 
 .controls {
   position: absolute;
-  bottom: 18px;
+  bottom: max(10px, env(safe-area-inset-bottom));
   left: 50%;
   transform: translateX(-50%);
+  width: min(96%, 470px);
+  padding: 9px;
+  background: rgba(5, 13, 35, 0.78);
+  border: 1px solid rgba(105, 157, 255, 0.35);
+  border-radius: 15px;
+  backdrop-filter: blur(12px);
+  z-index: 5;
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.control-row {
+  display: flex;
   justify-content: center;
-  width: 95%;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  flex-wrap: wrap;
 }
 
-button {
-  background: #17294c;
+.controls button {
+  background: linear-gradient(135deg, #183866, #142343);
   color: white;
-  border: 1px solid #6c9cff;
-  padding: 10px 13px;
-  border-radius: 9px;
-  font-size: 13px;
+  border: 1px solid #527fc5;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: bold;
+  min-height: 32px;
+  white-space: nowrap;
 }
 
-button:active {
-  background: #315d9c;
+.controls button:active {
+  background: #3974bd;
+}
+
+.controls button.active {
+  background: #245da5;
+  border-color: #9ac7ff;
+}
+
+.speed-label {
+  color: #a8c9ff;
+  font-size: 10px;
+  margin-right: 2px;
 }
 
 #detailsPage {
   display: none;
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
   text-align: center;
-  padding: 20px;
+  padding: 18px 15px 35px;
   background:
-    radial-gradient(circle at top, #172e58, #030611 65%);
+    radial-gradient(circle at 50% 15%, #193a70, #050b1d 60%, #02030b);
 }
 
 #planetVisual {
-  width: 220px;
-  height: 220px;
-  margin: 45px auto 25px;
+  width: min(55vw, 230px);
+  height: min(55vw, 230px);
+  margin: 35px auto 25px;
   border-radius: 50%;
   background-size: cover;
   background-position: center;
-  box-shadow: 0 0 35px #678bd8;
+  box-shadow: 0 0 35px #638ed8;
 }
 
 #planetName {
-  font-size: 32px;
+  font-size: 30px;
   margin-bottom: 12px;
+  color: #fff;
 }
 
 #planetDescription {
@@ -99,24 +132,28 @@ button:active {
   margin: 15px auto;
   line-height: 1.7;
   color: #d5e3ff;
-  font-size: 16px;
+  font-size: 15px;
 }
 
 .facts {
   max-width: 500px;
   margin: 20px auto;
-  padding: 18px;
-  background: #101c35;
+  padding: 16px;
+  background: rgba(16, 28, 53, 0.9);
   border: 1px solid #38598b;
   border-radius: 15px;
   line-height: 2;
   text-align: left;
+  font-size: 14px;
 }
 
 .backButton {
-  margin-top: 15px;
-  padding: 12px 25px;
-  font-size: 15px;
+  background: #193b70;
+  color: white;
+  border: 1px solid #7daeff;
+  border-radius: 9px;
+  padding: 11px 20px;
+  font-size: 14px;
 }
 
 #loading {
@@ -126,6 +163,20 @@ button:active {
   text-align: center;
   color: #a9caff;
   pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 360px) {
+  .controls {
+    width: 98%;
+    padding: 6px;
+    gap: 5px;
+  }
+
+  .controls button {
+    padding: 6px 7px;
+    font-size: 10px;
+  }
 }
 </style>
 
@@ -149,17 +200,29 @@ button:active {
   <div id="scene"></div>
 
   <div class="controls">
-    <button onclick="zoomIn()">＋ Zoom In</button>
-    <button onclick="zoomOut()">－ Zoom Out</button>
-    <button onclick="togglePlay()" id="playButton">⏸ Pause</button>
-    <button onclick="resetView()">↻ Reset</button>
-  </div>
 
+    <div class="control-row">
+      <button id="zoomPlus">＋ Zoom In</button>
+      <button id="zoomMinus">－ Zoom Out</button>
+      <button id="playButton">⏸ Pause</button>
+      <button id="resetButton">↻ Reset</button>
+    </div>
+
+    <div class="control-row">
+      <span class="speed-label">SPEED:</span>
+      <button class="speed active" data-speed="0.5">🐢 Slow</button>
+      <button class="speed" data-speed="1">Normal</button>
+      <button class="speed" data-speed="2.5">🚀 Fast</button>
+    </div>
+
+  </div>
 </div>
 
 <div id="detailsPage">
 
-  <button onclick="goBack()">← Back to Solar System</button>
+  <button class="backButton" onclick="goBack()">
+    ← Back to Solar System
+  </button>
 
   <div id="planetVisual"></div>
 
@@ -181,10 +244,10 @@ import * as THREE from "three";
 const container = document.getElementById("scene");
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x02030c);
+scene.background = new THREE.Color(0x02030b);
 
 const camera = new THREE.PerspectiveCamera(
-  60,
+  55,
   window.innerWidth / window.innerHeight,
   0.1,
   1000
@@ -198,40 +261,38 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 container.appendChild(renderer.domElement);
 
-const ambient = new THREE.AmbientLight(0xffffff, 0.65);
-scene.add(ambient);
+// Lights
+scene.add(new THREE.AmbientLight(0xffffff, 0.65));
 
-const sunLight = new THREE.PointLight(0xffffff, 3, 500);
+const sunLight = new THREE.PointLight(0xffffff, 3.5, 500);
 scene.add(sunLight);
 
-const textureLoader = new THREE.TextureLoader();
+const loader = new THREE.TextureLoader();
 
-const textureBase =
-"https://threejs.org/examples/textures/planets/";
+const base = "https://threejs.org/examples/textures/planets/";
 
-const textureURLs = {
-  Sun: textureBase + "sun.jpg",
-  Mercury: textureBase + "mercury.jpg",
-  Venus: textureBase + "venus.jpg",
-  Earth: textureBase + "earth_atmos_2048.jpg",
-  Mars: textureBase + "mars_1k_color.jpg",
-  Jupiter: textureBase + "jupiter.jpg",
-  Saturn: textureBase + "saturn.jpg",
-  Uranus: textureBase + "uranus.jpg",
-  Neptune: textureBase + "neptune.jpg",
-  Moon: textureBase + "moon_1024.jpg"
+const textures = {
+  Sun: base + "sun.jpg",
+  Mercury: base + "mercury.jpg",
+  Venus: base + "venus.jpg",
+  Earth: base + "earth_atmos_2048.jpg",
+  Mars: base + "mars_1k_color.jpg",
+  Jupiter: base + "jupiter.jpg",
+  Saturn: base + "saturn.jpg",
+  Uranus: base + "uranus.jpg",
+  Neptune: base + "neptune.jpg",
+  Moon: base + "moon_1024.jpg"
 };
 
-const planetData = {
+const info = {
   Sun: {
     size: 8,
     distance: 0,
     speed: 0,
-    description:
-      "The Sun is the star at the centre of our Solar System. It gives Earth light and heat.",
+    description: "The Sun is the star at the centre of our Solar System. It provides light and heat to Earth.",
     facts: [
       "Type: Star",
-      "Temperature: About 5,500°C at surface",
+      "Surface temperature: About 5,500°C",
       "Main gases: Hydrogen and Helium",
       "Position: Centre of Solar System"
     ]
@@ -241,10 +302,9 @@ const planetData = {
     size: 0.8,
     distance: 13,
     speed: 0.04,
-    description:
-      "Mercury is the smallest planet and the closest planet to the Sun.",
+    description: "Mercury is the smallest planet and the closest planet to the Sun.",
     facts: [
-      "Type: Terrestrial planet",
+      "Type: Rocky planet",
       "Position: 1st planet",
       "Moons: 0",
       "Year: 88 Earth days"
@@ -255,10 +315,9 @@ const planetData = {
     size: 1.3,
     distance: 19,
     speed: 0.03,
-    description:
-      "Venus is the hottest planet in our Solar System.",
+    description: "Venus is the hottest planet in our Solar System.",
     facts: [
-      "Type: Terrestrial planet",
+      "Type: Rocky planet",
       "Position: 2nd planet",
       "Moons: 0",
       "Atmosphere: Mainly carbon dioxide"
@@ -269,10 +328,9 @@ const planetData = {
     size: 1.5,
     distance: 26,
     speed: 0.025,
-    description:
-      "Earth is our home planet. It has liquid water and supports life.",
+    description: "Earth is our home planet. It has liquid water and supports life.",
     facts: [
-      "Type: Terrestrial planet",
+      "Type: Rocky planet",
       "Position: 3rd planet",
       "Natural satellite: Moon",
       "Surface: About 71% water"
@@ -283,10 +341,9 @@ const planetData = {
     size: 1.1,
     distance: 34,
     speed: 0.02,
-    description:
-      "Mars is known as the Red Planet because of its reddish surface.",
+    description: "Mars is known as the Red Planet because of its reddish surface.",
     facts: [
-      "Type: Terrestrial planet",
+      "Type: Rocky planet",
       "Position: 4th planet",
       "Moons: 2",
       "Surface: Rocky and dusty"
@@ -297,12 +354,11 @@ const planetData = {
     size: 4.5,
     distance: 45,
     speed: 0.012,
-    description:
-      "Jupiter is the largest planet in our Solar System.",
+    description: "Jupiter is the largest planet in our Solar System.",
     facts: [
       "Type: Gas giant",
       "Position: 5th planet",
-      "Great Red Spot: Giant storm",
+      "Feature: Great Red Spot",
       "Moons: Many"
     ]
   },
@@ -311,8 +367,7 @@ const planetData = {
     size: 3.8,
     distance: 59,
     speed: 0.009,
-    description:
-      "Saturn is famous for its beautiful rings made mainly of ice and rocky particles.",
+    description: "Saturn is famous for its beautiful rings made mainly of ice and rocky particles.",
     facts: [
       "Type: Gas giant",
       "Position: 6th planet",
@@ -325,8 +380,7 @@ const planetData = {
     size: 2.7,
     distance: 72,
     speed: 0.007,
-    description:
-      "Uranus is an ice giant that rotates on its side.",
+    description: "Uranus is an ice giant that rotates on its side.",
     facts: [
       "Type: Ice giant",
       "Position: 7th planet",
@@ -339,8 +393,7 @@ const planetData = {
     size: 2.6,
     distance: 85,
     speed: 0.005,
-    description:
-      "Neptune is the farthest recognised planet from the Sun.",
+    description: "Neptune is the farthest recognised planet from the Sun.",
     facts: [
       "Type: Ice giant",
       "Position: 8th planet",
@@ -353,8 +406,7 @@ const planetData = {
     size: 0.42,
     distance: 3,
     speed: 0.06,
-    description:
-      "The Moon is Earth's natural satellite. Its surface has many craters.",
+    description: "The Moon is Earth's natural satellite. Its surface has many craters.",
     facts: [
       "Type: Natural satellite",
       "Orbits: Earth",
@@ -364,32 +416,29 @@ const planetData = {
   }
 };
 
-const objects = [];
-const planetGroups = [];
+// Load sphere texture
+function makeSphere(name, size, url, isSun = false) {
 
-function createSphere(name, size, textureURL, emissive = false) {
-
-  const geometry = new THREE.SphereGeometry(size, 48, 48);
+  const geometry = new THREE.SphereGeometry(size, 64, 64);
 
   const material = new THREE.MeshStandardMaterial({
-    map: textureLoader.load(textureURL),
+    map: loader.load(url),
     roughness: 1,
     metalness: 0,
-    emissive: emissive ? 0xff7b00 : 0x000000,
-    emissiveIntensity: emissive ? 0.35 : 0
+    emissive: isSun ? 0xff7700 : 0x000000,
+    emissiveIntensity: isSun ? 0.9 : 0
   });
 
-  const sphere = new THREE.Mesh(geometry, material);
-  sphere.userData.name = name;
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.userData.name = name;
 
-  return sphere;
+  return mesh;
 }
 
-// Star background
-const starGeometry = new THREE.BufferGeometry();
+// Stars
 const starPositions = [];
 
-for (let i = 0; i < 2500; i++) {
+for (let i = 0; i < 3000; i++) {
   starPositions.push(
     (Math.random() - 0.5) * 500,
     (Math.random() - 0.5) * 500,
@@ -397,43 +446,110 @@ for (let i = 0; i < 2500; i++) {
   );
 }
 
+const starGeometry = new THREE.BufferGeometry();
+
 starGeometry.setAttribute(
   "position",
   new THREE.Float32BufferAttribute(starPositions, 3)
 );
 
-const starMaterial = new THREE.PointsMaterial({
-  color: 0xffffff,
-  size: 0.35
-});
-
-scene.add(new THREE.Points(starGeometry, starMaterial));
+scene.add(new THREE.Points(
+  starGeometry,
+  new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.35
+  })
+));
 
 // Sun
-const sun = createSphere(
-  "Sun",
-  planetData.Sun.size,
-  textureURLs.Sun,
-  true
+const sun = makeSphere("Sun", 8, textures.Sun, true);
+scene.add(sun);
+
+// Sun glowing outer corona
+const glowGeometry = new THREE.SphereGeometry(9.3, 48, 48);
+
+const glowMaterial = new THREE.ShaderMaterial({
+  uniforms: {
+    glowColor: { value: new THREE.Color(0xff8a20) }
+  },
+  vertexShader: `
+    varying vec3 vNormal;
+    void main() {
+      vNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix *
+        modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 glowColor;
+    varying vec3 vNormal;
+    void main() {
+      float intensity = pow(
+        0.65 - dot(vNormal, vec3(0.0, 0.0, 1.0)),
+        2.0
+      );
+      gl_FragColor = vec4(glowColor, intensity * 0.8);
+    }
+  `,
+  side: THREE.BackSide,
+  blending: THREE.AdditiveBlending,
+  transparent: true,
+  depthWrite: false
+});
+
+const sunGlow = new THREE.Mesh(glowGeometry, glowMaterial);
+scene.add(sunGlow);
+
+// Extra glow layers
+const glowSprite = new THREE.Sprite(
+  new THREE.SpriteMaterial({
+    map: createGlowTexture(),
+    color: 0xff8a25,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  })
 );
 
-scene.add(sun);
-objects.push(sun);
+glowSprite.scale.set(30, 30, 1);
+scene.add(glowSprite);
 
-// Planet orbits
+function createGlowTexture() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+
+  const ctx = canvas.getContext("2d");
+
+  const gradient = ctx.createRadialGradient(
+    64, 64, 5,
+    64, 64, 64
+  );
+
+  gradient.addColorStop(0, "rgba(255,240,150,0.9)");
+  gradient.addColorStop(0.25, "rgba(255,150,30,0.45)");
+  gradient.addColorStop(0.6, "rgba(255,90,0,0.12)");
+  gradient.addColorStop(1, "rgba(255,60,0,0)");
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, 128, 128);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  return texture;
+}
+
+// Orbit lines
 function createOrbit(distance) {
-
   const points = [];
 
   for (let i = 0; i <= 180; i++) {
-    const angle = (i / 180) * Math.PI * 2;
-    points.push(
-      new THREE.Vector3(
-        Math.cos(angle) * distance,
-        0,
-        Math.sin(angle) * distance
-      )
-    );
+    const angle = i / 180 * Math.PI * 2;
+
+    points.push(new THREE.Vector3(
+      Math.cos(angle) * distance,
+      0,
+      Math.sin(angle) * distance
+    ));
   }
 
   const geometry = new THREE.BufferGeometry().setFromPoints(points);
@@ -443,45 +559,37 @@ function createOrbit(distance) {
     new THREE.LineBasicMaterial({
       color: 0x344568,
       transparent: true,
-      opacity: 0.55
+      opacity: 0.5
     })
   );
 
   scene.add(line);
 }
 
+// Planets
 const planetNames = [
   "Mercury", "Venus", "Earth", "Mars",
   "Jupiter", "Saturn", "Uranus", "Neptune"
 ];
 
-const planetColors = {
-  Mercury: 0xaaaaaa,
-  Venus: 0xe6bd83,
-  Earth: 0x2277ff,
-  Mars: 0xc34b26,
-  Jupiter: 0xd4a477,
-  Saturn: 0xdac38b,
-  Uranus: 0x8adce8,
-  Neptune: 0x2855c7
-};
+const groups = [];
+const clickable = [sun];
 
 planetNames.forEach((name, index) => {
 
-  const data = planetData[name];
+  const data = info[name];
 
   createOrbit(data.distance);
 
   const group = new THREE.Group();
 
-  const planet = createSphere(
+  const planet = makeSphere(
     name,
     data.size,
-    textureURLs[name]
+    textures[name]
   );
 
   group.add(planet);
-
   group.userData.name = name;
   group.userData.distance = data.distance;
   group.userData.speed = data.speed;
@@ -489,20 +597,20 @@ planetNames.forEach((name, index) => {
 
   scene.add(group);
 
-  planetGroups.push(group);
-  objects.push(planet);
+  groups.push(group);
+  clickable.push(planet);
 
   // Saturn rings
   if (name === "Saturn") {
 
     const ringGeometry = new THREE.RingGeometry(
       data.size * 1.35,
-      data.size * 2.15,
-      80
+      data.size * 2.2,
+      100
     );
 
     const ringMaterial = new THREE.MeshBasicMaterial({
-      color: 0xc9ad7b,
+      color: 0xd5bd8c,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.8
@@ -513,33 +621,36 @@ planetNames.forEach((name, index) => {
     planet.add(ring);
   }
 
-  // Moon orbiting Earth
+  // Earth's Moon
   if (name === "Earth") {
 
     const moonGroup = new THREE.Group();
-    const moon = createSphere(
+
+    const moon = makeSphere(
       "Moon",
-      planetData.Moon.size,
-      textureURLs.Moon
+      info.Moon.size,
+      textures.Moon
     );
 
-    moon.position.x = planetData.Moon.distance;
+    moon.position.x = info.Moon.distance;
     moonGroup.add(moon);
+
     group.add(moonGroup);
 
     moonGroup.userData.isMoon = true;
-    moonGroup.userData.speed = 0.06;
+    moonGroup.userData.speed = info.Moon.speed;
 
-    planetGroups.push(moonGroup);
-    objects.push(moon);
+    groups.push(moonGroup);
+    clickable.push(moon);
   }
 });
 
-// Camera
-let cameraDistance = 105;
+// Camera controls
+let cameraDistance = 150;
 let rotationX = 0.25;
 let rotationY = 0;
 let playing = true;
+let speed = 1;
 
 function updateCamera() {
 
@@ -557,132 +668,172 @@ function updateCamera() {
 
 updateCamera();
 
-// Zoom
-window.zoomIn = function() {
-  cameraDistance = Math.max(25, cameraDistance - 8);
+// Zoom buttons
+document.getElementById("zoomPlus").addEventListener("click", () => {
+  cameraDistance = Math.max(22, cameraDistance - 10);
   updateCamera();
-};
+});
 
-window.zoomOut = function() {
-  cameraDistance = Math.min(200, cameraDistance + 8);
+document.getElementById("zoomMinus").addEventListener("click", () => {
+  cameraDistance = Math.min(220, cameraDistance + 10);
   updateCamera();
-};
+});
 
-window.resetView = function() {
-  cameraDistance = 105;
-  rotationX = 0.25;
-  rotationY = 0;
-  updateCamera();
-};
-
-window.togglePlay = function() {
+// Play / Pause
+document.getElementById("playButton").addEventListener("click", () => {
   playing = !playing;
+
   document.getElementById("playButton").textContent =
     playing ? "⏸ Pause" : "▶ Play";
-};
+});
+
+// Reset
+document.getElementById("resetButton").addEventListener("click", () => {
+  cameraDistance = 150;
+  rotationX = 0.25;
+  rotationY = 0;
+  speed = 1;
+
+  document.querySelectorAll(".speed").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.speed === "1"
+    );
+  });
+
+  updateCamera();
+});
+
+// Speed buttons
+document.querySelectorAll(".speed").forEach(button => {
+  button.addEventListener("click", () => {
+
+    speed = Number(button.dataset.speed);
+
+    document.querySelectorAll(".speed").forEach(b => {
+      b.classList.remove("active");
+    });
+
+    button.classList.add("active");
+  });
+});
 
 // Mouse wheel zoom
-renderer.domElement.addEventListener("wheel", function(e) {
+renderer.domElement.addEventListener("wheel", e => {
   e.preventDefault();
 
   cameraDistance += e.deltaY * 0.12;
+
   cameraDistance = THREE.MathUtils.clamp(
-    cameraDistance, 25, 200
+    cameraDistance, 22, 220
   );
 
   updateCamera();
+
 }, { passive: false });
 
-// Touch and mouse movement
-let dragging = false;
+// Drag and pinch controls
+const pointers = new Map();
+
+let lastX = 0;
+let lastY = 0;
+let lastPinch = 0;
 let moved = false;
-let previousX = 0;
-let previousY = 0;
-let pinchDistance = 0;
+let startX = 0;
+let startY = 0;
+let startTime = 0;
 
-renderer.domElement.addEventListener("pointerdown", function(e) {
+function getPinchDistance() {
+  const points = Array.from(pointers.values());
 
-  if (e.pointerType === "touch") return;
+  const dx = points[0].x - points[1].x;
+  const dy = points[0].y - points[1].y;
 
-  dragging = true;
-  moved = false;
-  previousX = e.clientX;
-  previousY = e.clientY;
-});
+  return Math.sqrt(dx * dx + dy * dy);
+}
 
-window.addEventListener("pointermove", function(e) {
+renderer.domElement.addEventListener("pointerdown", e => {
 
-  if (!dragging) return;
+  renderer.domElement.setPointerCapture(e.pointerId);
 
-  const dx = e.clientX - previousX;
-  const dy = e.clientY - previousY;
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
 
-  if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
-
-  rotationY += dx * 0.006;
-  rotationX += dy * 0.006;
-
-  rotationX = THREE.MathUtils.clamp(
-    rotationX, -1.2, 1.2
-  );
-
-  previousX = e.clientX;
-  previousY = e.clientY;
-
-  updateCamera();
-});
-
-window.addEventListener("pointerup", function() {
-  dragging = false;
-});
-
-// Mobile pinch zoom
-renderer.domElement.addEventListener("touchstart", function(e) {
-
-  if (e.touches.length === 2) {
-    const dx = e.touches[0].clientX - e.touches[1].clientX;
-    const dy = e.touches[0].clientY - e.touches[1].clientY;
-
-    pinchDistance = Math.sqrt(dx * dx + dy * dy);
+  if (pointers.size === 1) {
+    startX = e.clientX;
+    startY = e.clientY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    moved = false;
+    startTime = Date.now();
   }
 
-}, { passive: false });
+  if (pointers.size === 2) {
+    lastPinch = getPinchDistance();
+    moved = true;
+  }
+});
 
-renderer.domElement.addEventListener("touchmove", function(e) {
+renderer.domElement.addEventListener("pointermove", e => {
 
-  if (e.touches.length === 2) {
+  if (!pointers.has(e.pointerId)) return;
 
-    e.preventDefault();
+  const previous = pointers.get(e.pointerId);
 
-    const dx = e.touches[0].clientX - e.touches[1].clientX;
-    const dy = e.touches[0].clientY - e.touches[1].clientY;
+  pointers.set(e.pointerId, {
+    x: e.clientX,
+    y: e.clientY
+  });
 
-    const newDistance = Math.sqrt(dx * dx + dy * dy);
+  if (pointers.size === 2) {
 
-    if (pinchDistance > 0) {
-      cameraDistance -= (newDistance - pinchDistance) * 0.25;
+    const distance = getPinchDistance();
+
+    if (lastPinch > 0) {
+      cameraDistance -= (distance - lastPinch) * 0.25;
 
       cameraDistance = THREE.MathUtils.clamp(
-        cameraDistance, 25, 200
+        cameraDistance, 22, 220
       );
 
       updateCamera();
     }
 
-    pinchDistance = newDistance;
+    lastPinch = distance;
+    moved = true;
+    return;
   }
 
-}, { passive: false });
+  if (pointers.size === 1) {
 
-renderer.domElement.addEventListener("touchend", function() {
-  pinchDistance = 0;
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+
+    if (Math.abs(e.clientX - startX) +
+        Math.abs(e.clientY - startY) > 6) {
+      moved = true;
+    }
+
+    rotationY += dx * 0.006;
+    rotationX += dy * 0.006;
+
+    rotationX = THREE.MathUtils.clamp(
+      rotationX, -1.4, 1.4
+    );
+
+    lastX = e.clientX;
+    lastY = e.clientY;
+
+    updateCamera();
+  }
 });
 
-// Object selection
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 
-function selectObject(e) {
+function selectPlanet(e) {
 
   const rect = renderer.domElement.getBoundingClientRect();
 
@@ -694,7 +845,7 @@ function selectObject(e) {
 
   raycaster.setFromCamera(pointer, camera);
 
-  const hits = raycaster.intersectObjects(objects, false);
+  const hits = raycaster.intersectObjects(clickable, false);
 
   if (hits.length > 0) {
     const name = hits[0].object.userData.name;
@@ -702,14 +853,28 @@ function selectObject(e) {
   }
 }
 
-renderer.domElement.addEventListener("click", function(e) {
-  if (!moved) selectObject(e);
+renderer.domElement.addEventListener("pointerup", e => {
+
+  if (!pointers.has(e.pointerId)) return;
+
+  if (pointers.size === 1 && !moved) {
+    selectPlanet(e);
+  }
+
+  pointers.delete(e.pointerId);
+
+  lastPinch = 0;
 });
 
-// Details page
+renderer.domElement.addEventListener("pointercancel", e => {
+  pointers.delete(e.pointerId);
+  lastPinch = 0;
+});
+
+// Details screen
 function showDetails(name) {
 
-  const data = planetData[name];
+  const data = info[name];
 
   if (!data) return;
 
@@ -722,7 +887,7 @@ function showDetails(name) {
     data.description;
 
   document.getElementById("planetVisual").style.backgroundImage =
-    `url("${textureURLs[name]}")`;
+    `url("${textures[name]}")`;
 
   document.getElementById("planetFacts").innerHTML =
     data.facts.map(f => `<div>🌟 ${f}</div>`).join("");
@@ -737,20 +902,33 @@ window.goBack = function() {
 };
 
 // Animation
+let clock = new THREE.Clock();
+
 function animate() {
 
   requestAnimationFrame(animate);
 
+  const delta = clock.getDelta();
+
   if (playing) {
 
-    sun.rotation.y += 0.002;
+    sun.rotation.y += delta * 0.15 * speed;
+    sunGlow.rotation.y += delta * 0.1 * speed;
 
-    planetGroups.forEach(group => {
+    glowSprite.material.opacity =
+      0.75 + Math.sin(Date.now() * 0.002) * 0.15;
+
+    groups.forEach(group => {
 
       if (group.userData.isMoon) {
-        group.rotation.y += group.userData.speed;
+
+        group.rotation.y +=
+          delta * group.userData.speed * speed;
+
       } else {
-        group.userData.angle += group.userData.speed * 0.01;
+
+        group.userData.angle +=
+          delta * group.userData.speed * speed;
 
         group.position.x =
           Math.cos(group.userData.angle) *
@@ -760,7 +938,8 @@ function animate() {
           Math.sin(group.userData.angle) *
           group.userData.distance;
 
-        group.children[0].rotation.y += 0.008;
+        group.children[0].rotation.y +=
+          delta * 0.4 * speed;
       }
     });
   }
@@ -772,8 +951,8 @@ document.getElementById("loading").style.display = "none";
 
 animate();
 
-// Screen resize
-window.addEventListener("resize", function() {
+// Responsive resize
+window.addEventListener("resize", () => {
 
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
