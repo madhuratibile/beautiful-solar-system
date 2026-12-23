@@ -1,481 +1,128 @@
+// BEAUTIFUL GALAXY AND STARS BACKGROUND
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Beautiful 3D Solar System</title>
+const galaxyCanvas = document.createElement("canvas");
+galaxyCanvas.width = 1024;
+galaxyCanvas.height = 1024;
 
-<style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+const galaxyCtx = galaxyCanvas.getContext("2d");
+
+// Deep space background
+const bgGradient = galaxyCtx.createRadialGradient(
+  512, 512, 20,
+  512, 512, 700
+);
+
+bgGradient.addColorStop(0, "#17204c");
+bgGradient.addColorStop(0.35, "#101333");
+bgGradient.addColorStop(0.7, "#080b20");
+bgGradient.addColorStop(1, "#02030b");
+
+galaxyCtx.fillStyle = bgGradient;
+galaxyCtx.fillRect(0, 0, 1024, 1024);
+
+// Galaxy nebula clouds
+for (let i = 0; i < 180; i++) {
+
+  const x = Math.random() * 1024;
+  const y = Math.random() * 1024;
+  const radius = 30 + Math.random() * 100;
+
+  const nebula = galaxyCtx.createRadialGradient(
+    x, y, 0,
+    x, y, radius
+  );
+
+  const colors = [
+    "rgba(80,80,255,0.13)",
+    "rgba(150,60,220,0.12)",
+    "rgba(40,130,255,0.12)",
+    "rgba(255,80,150,0.07)"
+  ];
+
+  nebula.addColorStop(0, colors[Math.floor(Math.random() * colors.length)]);
+  nebula.addColorStop(1, "rgba(0,0,0,0)");
+
+  galaxyCtx.fillStyle = nebula;
+  galaxyCtx.fillRect(
+    x - radius,
+    y - radius,
+    radius * 2,
+    radius * 2
+  );
 }
 
-body {
-    background: #02030a;
-    color: white;
-    font-family: Arial, sans-serif;
-    overflow: hidden;
+// Milky Way style diagonal galaxy band
+galaxyCtx.save();
+galaxyCtx.translate(512, 512);
+galaxyCtx.rotate(-0.45);
+
+const milkyWay = galaxyCtx.createLinearGradient(
+  0, -180, 0, 180
+);
+
+milkyWay.addColorStop(0, "rgba(100,100,255,0)");
+milkyWay.addColorStop(0.5, "rgba(110,100,210,0.15)");
+milkyWay.addColorStop(1, "rgba(100,100,255,0)");
+
+galaxyCtx.fillStyle = milkyWay;
+galaxyCtx.fillRect(-600, -180, 1200, 360);
+
+galaxyCtx.restore();
+
+// Background stars
+for (let i = 0; i < 2500; i++) {
+
+  const x = Math.random() * 1024;
+  const y = Math.random() * 1024;
+  const radius = Math.random() * 1.5 + 0.3;
+
+  galaxyCtx.beginPath();
+  galaxyCtx.arc(x, y, radius, 0, Math.PI * 2);
+
+  galaxyCtx.fillStyle =
+    Math.random() > 0.8 ? "#9fcaff" : "#ffffff";
+
+  galaxyCtx.fill();
 }
 
-.space {
-    width: 100%;
-    height: 100vh;
-    position: relative;
-    overflow: hidden;
-    background:
-    radial-gradient(ellipse at 50% 50%, #182039 0%, #080d1c 45%, #010208 100%);
+const galaxyTexture = new THREE.CanvasTexture(galaxyCanvas);
+
+const galaxy = new THREE.Mesh(
+  new THREE.SphereGeometry(450, 32, 32),
+  new THREE.MeshBasicMaterial({
+    map: galaxyTexture,
+    side: THREE.BackSide,
+    depthWrite: false
+  })
+);
+
+scene.add(galaxy);
+
+// Additional 3D stars
+const starPositions = [];
+
+for (let i = 0; i < 5000; i++) {
+
+  starPositions.push(
+    (Math.random() - 0.5) * 700,
+    (Math.random() - 0.5) * 700,
+    (Math.random() - 0.5) * 700
+  );
 }
 
-.stars {
-    position: absolute;
-    inset: 0;
-    background-image:
-    radial-gradient(white 1px, transparent 1px),
-    radial-gradient(#9ca9c9 1px, transparent 1px);
-    background-size: 65px 65px, 95px 95px;
-    background-position: 0 0, 30px 40px;
-    opacity: .7;
-}
+const starGeometry = new THREE.BufferGeometry();
 
-.galaxy {
-    position: absolute;
-    width: 150%;
-    height: 250px;
-    left: -20%;
-    top: 35%;
-    transform: rotate(-12deg);
-    background:
-    radial-gradient(ellipse, rgba(255,255,255,.25),
-    rgba(160,150,190,.12) 35%,
-    transparent 70%);
-    filter: blur(18px);
-}
+starGeometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(starPositions, 3)
+);
 
-.scene {
-    position: absolute;
-    width: 1500px;
-    height: 650px;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%) scale(1);
-    transform-origin: center center;
-    transition: transform .3s;
-}
-
-.sun {
-    position: absolute;
-    width: 175px;
-    height: 175px;
-    left: 25px;
-    top: 237px;
-    border-radius: 50%;
-    background:
-    radial-gradient(circle at 35% 30%,
-    #fff8a6 0%, #ffe65b 20%,
-    #ff9d00 48%, #f04400 75%, #9d1800 100%);
-    box-shadow:
-    0 0 25px #ff9d00,
-    0 0 65px #ff6500,
-    0 0 110px rgba(255,100,0,.7),
-    0 0 160px rgba(255,70,0,.4);
-    animation: sunGlow 3s infinite alternate;
-    cursor: pointer;
-    z-index: 5;
-}
-
-@keyframes sunGlow {
-    from { filter: brightness(1); }
-    to { filter: brightness(1.25); }
-}
-
-.sun::after {
-    content: "";
-    position: absolute;
-    inset: -15px;
-    border-radius: 50%;
-    border: 2px solid rgba(255,180,50,.3);
-    box-shadow: 0 0 30px orange;
-}
-
-.orbit {
-    position: absolute;
-    border: 1px solid rgba(200,210,255,.25);
-    border-radius: 50%;
-    left: 110px;
-    top: 325px;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-}
-
-.o1 { width: 260px; height: 115px; }
-.o2 { width: 370px; height: 165px; }
-.o3 { width: 480px; height: 215px; }
-.o4 { width: 600px; height: 270px; }
-.o5 { width: 780px; height: 350px; }
-.o6 { width: 970px; height: 435px; }
-.o7 { width: 1150px; height: 515px; }
-.o8 { width: 1370px; height: 610px; }
-
-.planet {
-    position: absolute;
-    border-radius: 50%;
-    cursor: pointer;
-    transition: filter .3s, scale .3s;
-    z-index: 10;
-}
-
-.planet:hover {
-    filter: brightness(1.5);
-    scale: 1.3;
-}
-
-.mercury {
-    width: 17px;
-    height: 17px;
-    left: 215px;
-    top: 318px;
-    background: radial-gradient(circle at 30% 30%, #ddd, #777, #333);
-    box-shadow: inset -4px -3px 5px #222;
-}
-
-.venus {
-    width: 23px;
-    height: 23px;
-    left: 265px;
-    top: 315px;
-    background: radial-gradient(circle at 30% 30%, #fff0b1, #d69b54, #70401b);
-}
-
-.earth {
-    width: 45px;
-    height: 45px;
-    left: 315px;
-    top: 304px;
-    background:
-    radial-gradient(circle at 35% 30%, #8deaff, #2476c5 50%, #092b67);
-    box-shadow: inset -9px -5px 12px #06122f,
-    0 0 10px #428bdb;
-}
-
-.earth::after {
-    content: "";
-    position: absolute;
-    width: 17px;
-    height: 20px;
-    top: 8px;
-    left: 9px;
-    background: #4a9d4b;
-    border-radius: 60% 30% 50% 30%;
-}
-
-.mars {
-    width: 29px;
-    height: 29px;
-    left: 390px;
-    top: 312px;
-    background: radial-gradient(circle at 30% 30%, #ffb06b, #bd4822, #571a10);
-}
-
-.jupiter {
-    width: 105px;
-    height: 105px;
-    left: 480px;
-    top: 274px;
-    background:
-    repeating-linear-gradient(
-    0deg, #b77b4a 0px, #e5c29a 9px,
-    #9a603d 15px, #f0d2a8 23px);
-    border-radius: 50%;
-    box-shadow: inset -18px -10px 20px #392014;
-}
-
-.saturn {
-    width: 65px;
-    height: 65px;
-    left: 630px;
-    top: 294px;
-    background: radial-gradient(circle at 30% 30%, #ffe9b4, #b99a66, #54422c);
-    box-shadow: inset -12px -7px 12px #42331f;
-}
-
-.saturn::before {
-    content: "";
-    position: absolute;
-    width: 115px;
-    height: 34px;
-    border: 10px solid #bca47b;
-    border-left-color: #e2cfaa;
-    border-right-color: #766044;
-    border-radius: 50%;
-    top: 15px;
-    left: -25px;
-    transform: rotate(-18deg);
-    z-index: -1;
-}
-
-.uranus {
-    width: 42px;
-    height: 42px;
-    left: 760px;
-    top: 305px;
-    background: radial-gradient(circle at 30% 30%, #c9faff, #55b6d2, #23647d);
-    box-shadow: inset -8px -5px 10px #123a50;
-}
-
-.neptune {
-    width: 39px;
-    height: 39px;
-    left: 860px;
-    top: 307px;
-    background: radial-gradient(circle at 30% 30%, #8acbff, #2364bb, #092456);
-    box-shadow: inset -8px -5px 10px #091b45;
-}
-
-.asteroid {
-    position: absolute;
-    left: 175px;
-    top: 420px;
-    width: 150px;
-    height: 80px;
-    background-image:
-    radial-gradient(circle, #9b958a 2px, transparent 3px),
-    radial-gradient(circle, #665e55 4px, transparent 5px),
-    radial-gradient(circle, #b5a99a 3px, transparent 4px);
-    background-size: 23px 22px, 37px 35px, 31px 28px;
-    pointer-events: none;
-}
-
-.moon {
-    width: 16px;
-    height: 16px;
-    position: absolute;
-    left: 355px;
-    top: 353px;
-    background: radial-gradient(circle at 30% 30%, #eee, #999, #555);
-    border-radius: 50%;
-    cursor: pointer;
-    z-index: 11;
-}
-
-.controls {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 9px;
-    width: 95%;
-    z-index: 20;
-}
-
-button, select {
-    padding: 11px 15px;
-    background: rgba(20,30,55,.9);
-    color: white;
-    border: 1px solid #7785a8;
-    border-radius: 9px;
-    font-size: 13px;
-    cursor: pointer;
-}
-
-button:hover, select:hover {
-    background: #344c7a;
-}
-
-.info {
-    position: absolute;
-    display: none;
-    top: 15px;
-    right: 15px;
-    width: 280px;
-    max-height: 65vh;
-    overflow-y: auto;
-    padding: 20px;
-    background: rgba(5,10,25,.95);
-    border: 1px solid #8ca7d9;
-    border-radius: 15px;
-    z-index: 30;
-    line-height: 1.6;
-}
-
-.info h2 {
-    color: #ffcf6a;
-    margin-bottom: 10px;
-}
-
-.close {
-    float: right;
-    padding: 5px 10px;
-}
-
-@media(max-width:700px) {
-    .scene {
-        transform: translate(-50%, -50%) scale(.48);
-    }
-
-    .info {
-        width: 220px;
-        font-size: 13px;
-    }
-
-    button, select {
-        padding: 9px;
-        font-size: 11px;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<div class="space">
-<div class="stars"></div>
-<div class="galaxy"></div>
-
-<div class="scene" id="scene">
-
-<div class="orbit o1"></div>
-<div class="orbit o2"></div>
-<div class="orbit o3"></div>
-<div class="orbit o4"></div>
-<div class="orbit o5"></div>
-<div class="orbit o6"></div>
-<div class="orbit o7"></div>
-<div class="orbit o8"></div>
-
-<div class="sun" onclick="showInfo('Sun')"></div>
-
-<div class="planet mercury" onclick="showInfo('Mercury')"></div>
-<div class="planet venus" onclick="showInfo('Venus')"></div>
-<div class="planet earth" onclick="showInfo('Earth')"></div>
-<div class="planet mars" onclick="showInfo('Mars')"></div>
-<div class="planet jupiter" onclick="showInfo('Jupiter')"></div>
-<div class="planet saturn" onclick="showInfo('Saturn')"></div>
-<div class="planet uranus" onclick="showInfo('Uranus')"></div>
-<div class="planet neptune" onclick="showInfo('Neptune')"></div>
-
-<div class="moon" onclick="showInfo('Moon')"></div>
-
-<div class="asteroid"></div>
-
-</div>
-
-<div class="info" id="info">
-<button class="close" onclick="closeInfo()">X</button>
-<h2 id="planetName"></h2>
-<p id="planetDescription"></p>
-</div>
-
-<div class="controls">
-<button onclick="zoomIn()">Zoom +</button>
-<button onclick="zoomOut()">Zoom -</button>
-<button onclick="resetZoom()">Reset Zoom</button>
-<button onclick="togglePlay()" id="playBtn">Pause</button>
-
-<select id="speed" onchange="changeSpeed()">
-<option value="0.5">Slow Speed</option>
-<option value="1" selected>Normal Speed</option>
-<option value="2">Fast Speed</option>
-<option value="4">Very Fast</option>
-</select>
-</div>
-
-</div>
-
-<script>
-
-let zoom = 1;
-let playing = true;
-let speed = 1;
-
-const scene = document.getElementById("scene");
-
-function zoomIn() {
-    zoom = Math.min(zoom + 0.1, 2.5);
-    updateZoom();
-}
-
-function zoomOut() {
-    zoom = Math.max(zoom - 0.1, 0.3);
-    updateZoom();
-}
-
-function resetZoom() {
-    zoom = 1;
-    updateZoom();
-}
-
-function updateZoom() {
-    let mobile = window.innerWidth <= 700 ? 0.48 : 1;
-    scene.style.transform =
-    `translate(-50%, -50%) scale(${zoom * mobile})`;
-}
-
-window.addEventListener("resize", updateZoom);
-
-function togglePlay() {
-    playing = !playing;
-
-    document.getElementById("playBtn").innerText =
-    playing ? "Pause" : "Play";
-}
-
-function changeSpeed() {
-    speed = Number(document.getElementById("speed").value);
-}
-
-const planets = {
-Sun: {
-description: "The Sun is the star at the center of our Solar System. It provides heat and light to all the planets."
-},
-Mercury: {
-description: "Mercury is the smallest planet and the closest planet to the Sun. It has a rocky surface."
-},
-Venus: {
-description: "Venus is the second planet from the Sun. It is the hottest planet in our Solar System."
-},
-Earth: {
-description: "Earth is our home planet. It has liquid water and supports life. The Moon is its natural satellite."
-},
-Mars: {
-description: "Mars is known as the Red Planet because of its reddish surface. Scientists study it for signs of past water."
-},
-Jupiter: {
-description: "Jupiter is the largest planet in our Solar System. It is a gas giant with a famous Great Red Spot."
-},
-Saturn: {
-description: "Saturn is famous for its beautiful rings made mainly of ice and rocky particles."
-},
-Uranus: {
-description: "Uranus is an ice giant. It rotates on its side compared with most other planets."
-},
-Neptune: {
-description: "Neptune is the farthest planet from the Sun. It is a cold, blue ice giant."
-},
-Moon: {
-description: "The Moon is Earth's natural satellite. It orbits around our planet."
-}
-};
-
-function showInfo(name) {
-    document.getElementById("planetName").innerText = name;
-
-    document.getElementById("planetDescription").innerText =
-    planets[name].description;
-
-    document.getElementById("info").style.display = "block";
-}
-
-function closeInfo() {
-    document.getElementById("info").style.display = "none";
-}
-
-</script>
-
-</body>
-</html>
+scene.add(new THREE.Points(
+  starGeometry,
+  new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.45,
+    transparent: true,
+    opacity: 0.9
+  })
+));
